@@ -1,24 +1,14 @@
-import "./assets/main.css";
 import { createApp } from "vue";
+import "./styles/main.css";
+import "./drivers/index.js"; // enregistre les pilotes
 import App from "./App.vue";
+import router from "./router/index.js";
+import { applyTheme } from "./core/theme.js";
+import { locale } from "./i18n/index.js";
+import { loadKeyboardLayout } from "./core/keyboard/hidKeys.js";
 
-// --- Ajout Element Plus ---
-import ElementPlus from "element-plus";
-import "element-plus/dist/index.css";
-import * as ElementPlusIconsVue from "@element-plus/icons-vue";
-import router from "./router";
-// ---------------------------
+applyTheme();
+document.documentElement.lang = locale.value;
+loadKeyboardLayout();
 
-const app = createApp(App);
-
-app.use(router);
-// Active Element Plus
-app.use(ElementPlus);
-
-// Enregistre toutes les icônes globalement (facultatif mais pratique)
-for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
-  app.component(key, component);
-}
-
-// Monte ton app
-app.mount("#app");
+createApp(App).use(router).mount("#app");

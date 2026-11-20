@@ -1,29 +1,31 @@
-# skillou-app-scyrox
+# Skillou Hub
 
-This template should help get you started developing with Vue 3 in Vite.
+Configurateur de souris dans le navigateur (WebHID) : DPI, taux de rapport, capteur,
+boutons, batterie, profils. Interface inspirée des Human Interface Guidelines d'Apple,
+clair / sombre automatique, FR / EN.
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Démarrer
 
 ```sh
 npm install
+npm run dev          # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+- `http://localhost:5173/?demo` lance directement la souris virtuelle (pas besoin de matériel).
+- WebHID nécessite Chrome, Edge ou Opera sur ordinateur, en `https` ou `localhost`.
 
-```sh
-npm run dev
-```
+## Architecture
 
-### Compile and Minify for Production
+L'interface est **indépendante de la marque**. Chaque souris est gérée par un *pilote*
+qui déclare ses capacités ; les écrans n'affichent que ce qui est supporté.
 
-```sh
-npm run build
-```
+| Dossier | Rôle |
+| --- | --- |
+| `src/core/` | Transport WebHID, contrat des pilotes, registre, store, i18n clavier |
+| `src/drivers/` | Un dossier par protocole / marque (`compx`, `scyrox`, `demo`) |
+| `src/ui/` | Composants de base (groupes, interrupteurs, segmentés, feuilles…) |
+| `src/views/` | Accueil, fenêtre appareil, sections (Performances, Capteur, Boutons, Énergie, Général) |
+| `src/router/sections.js` | Liste des sections : ajouter une page = ajouter une entrée |
+| `src/i18n/` | Traductions FR / EN |
+
+Ajouter une marque (ATK, VXE, Lamzu…) : voir [`src/drivers/README.md`](src/drivers/README.md).
