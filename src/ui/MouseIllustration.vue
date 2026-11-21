@@ -1,77 +1,80 @@
 <template>
-  <svg class="mouse" :class="{ interactive }" viewBox="0 0 220 340" role="img" :aria-label="label">
+  <svg class="mouse" viewBox="0 0 200 300" :role="label ? 'img' : undefined" :aria-label="label" :aria-hidden="label ? undefined : 'true'">
     <defs>
-      <linearGradient :id="`body-${uid}`" x1="0" y1="0" x2="0.4" y2="1">
-        <stop offset="0" class="stop-a" />
-        <stop offset="1" class="stop-b" />
-      </linearGradient>
-      <radialGradient :id="`sheen-${uid}`" cx="0.35" cy="0.2" r="0.7">
-        <stop offset="0" stop-color="#fff" stop-opacity="0.55" />
+      <pattern :id="`mesh-${uid}`" width="16" height="14" patternUnits="userSpaceOnUse">
+        <ellipse cx="8" cy="7" rx="5" ry="4.2" fill="#000" :fill-opacity="light ? 0.16 : 0.38" />
+      </pattern>
+      <clipPath :id="`palm-${uid}`">
+        <path d="M30 132 Q100 150 170 132 L176 170 C180 240 150 292 100 292 C50 292 20 240 24 170 Z" />
+      </clipPath>
+      <radialGradient :id="`sheen-${uid}`" cx="0.3" cy="0.12" r="0.75">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.28" />
         <stop offset="1" stop-color="#fff" stop-opacity="0" />
       </radialGradient>
-      <filter :id="`led-${uid}`" x="-50%" y="-200%" width="200%" height="500%">
-        <feGaussianBlur stdDeviation="4" />
-      </filter>
     </defs>
 
-    <!-- Boutons latéraux (derrière le corps) -->
-    <rect v-if="has('forward')" v-bind="zone('forward')" x="16" y="146" width="14" height="34" rx="6" />
-    <rect v-if="has('back')" v-bind="zone('back')" x="16" y="186" width="14" height="34" rx="6" />
+    <!-- Boutons latéraux -->
+    <rect v-if="has('forward')" x="17" y="132" width="9" height="28" rx="3" :fill="side" />
+    <rect v-if="has('back')" x="17" y="166" width="9" height="28" rx="3" :fill="side" />
 
-    <!-- Corps -->
+    <!-- Coque -->
     <path
-      class="body"
-      :fill="`url(#body-${uid})`"
-      d="M110 14C166 14 194 64 194 140V226C194 292 156 328 110 328C64 328 26 292 26 226V140C26 64 54 14 110 14Z"
+      class="shell"
+      d="M100 8 C60 8 34 20 30 60 L24 170 C20 240 50 292 100 292 C150 292 180 240 176 170 L170 60 C166 20 140 8 100 8 Z"
+      :fill="shell"
+      :stroke="light ? 'rgba(10,10,10,0.12)' : 'none'"
     />
-    <path class="sheen" :fill="`url(#sheen-${uid})`" d="M110 14C166 14 194 64 194 140V226C194 292 156 328 110 328C64 328 26 292 26 226V140C26 64 54 14 110 14Z" />
+    <rect width="200" height="300" :fill="`url(#mesh-${uid})`" :clip-path="`url(#palm-${uid})`" />
+    <path d="M100 8 C60 8 34 20 30 60 L24 170 C20 240 50 292 100 292 C150 292 180 240 176 170 L170 60 C166 20 140 8 100 8 Z" :fill="`url(#sheen-${uid})`" />
+    <path d="M100 8 C60 8 34 20 30 60 L28 100 C60 90 80 60 100 50 Z" fill="#fff" fill-opacity="0.14" />
 
-    <!-- Clics -->
-    <path v-bind="zone('left')" d="M108 17C60 19 30 64 29 131C54 125.5 81 123 108 123Z" />
-    <path v-bind="zone('right')" d="M112 17C160 19 190 64 191 131C166 125.5 139 123 112 123Z" />
-    <path class="seam" d="M110 16V123M29 131C80 121 140 121 191 131" />
+    <!-- Séparations des clics -->
+    <path d="M100 10 L100 128" stroke="#000" :stroke-opacity="light ? 0.18 : 0.35" stroke-width="2" />
+    <path d="M30 124 Q100 144 170 124" stroke="#000" :stroke-opacity="light ? 0.15 : 0.3" stroke-width="2" fill="none" />
 
-    <!-- Molette & DPI -->
-    <rect v-bind="zone('middle')" x="100" y="44" width="20" height="52" rx="10" />
-    <path class="wheel-ridges" d="M104 56H116M104 64H116M104 72H116M104 80H116M104 88H116" />
-    <rect v-if="has('dpi')" v-bind="zone('dpi')" x="102" y="104" width="16" height="11" rx="4" />
+    <!-- Molette et bouton DPI -->
+    <rect x="91" y="38" width="18" height="46" rx="9" fill="#0A0A0A" />
+    <rect x="95" y="44" width="10" height="34" rx="5" fill="#3A3A3C" />
+    <path d="M97 50h6M97 56h6M97 62h6M97 68h6M97 74h6" stroke="#55555c" stroke-width="1.4" stroke-linecap="round" />
+    <rect v-if="has('dpi')" x="94" y="94" width="12" height="18" rx="4" fill="#0A0A0A" />
 
-    <!-- LED / logo -->
-    <rect x="92" y="284" width="36" height="4" rx="2" :fill="ledColor" :filter="`url(#led-${uid})`" opacity="0.9" />
-    <rect x="96" y="285" width="28" height="2" rx="1" :fill="ledColor" />
+    <!-- Voyant -->
+    <rect v-if="ledColor" x="92" y="270" width="16" height="3" rx="1.5" :fill="ledColor" class="led" />
   </svg>
 </template>
 
 <script setup>
-import { useId } from "vue";
+import { computed, useId } from "vue";
 
 const props = defineProps({
-  /** rôles affichés (left, right, middle, back, forward, dpi) */
   roles: { type: Array, default: () => ["left", "right", "middle", "back", "forward"] },
-  active: String,
-  hovered: String,
-  interactive: Boolean,
-  ledColor: { type: String, default: "var(--accent)" },
-  label: { type: String, default: "Souris" },
+  shell: { type: String, default: "#1C1C21" },
+  side: { type: String, default: "#3A3A42" },
+  ledColor: { type: String, default: null },
+  label: String,
 });
-const emit = defineEmits(["select", "hover"]);
 const uid = useId();
-
 const has = (role) => props.roles.includes(role);
 
-function zone(role) {
-  const enabled = props.interactive && has(role);
-  return {
-    class: ["zone", { active: props.active === role, hovered: props.hovered === role, enabled }],
-    role: enabled ? "button" : undefined,
-    tabindex: enabled ? 0 : undefined,
-    "aria-label": enabled ? role : undefined,
-    onClick: enabled ? () => emit("select", role) : undefined,
-    onKeydown: enabled ? (e) => (e.key === "Enter" || e.key === " ") && emit("select", role) : undefined,
-    onMouseenter: enabled ? () => emit("hover", role) : undefined,
-    onMouseleave: enabled ? () => emit("hover", null) : undefined,
-  };
-}
+/** Coque claire : motifs et séparations atténués. */
+const light = computed(() => {
+  const hex = props.shell.replace("#", "");
+  if (hex.length !== 6) return false;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 170;
+});
+</script>
+
+<script>
+/** Position des boutons dans le viewBox 200 × 300 (utilisée par le schéma). */
+export const MOUSE_HOTSPOTS = {
+  left: { x: 65, y: 72 },
+  right: { x: 135, y: 72 },
+  middle: { x: 100, y: 58 },
+  dpi: { x: 100, y: 103 },
+  forward: { x: 21.5, y: 146 },
+  back: { x: 21.5, y: 180 },
+};
 </script>
 
 <style scoped>
@@ -80,55 +83,10 @@ function zone(role) {
   height: auto;
   overflow: visible;
 }
-.stop-a {
-  stop-color: var(--surface);
+.shell {
+  filter: drop-shadow(0 18px 28px rgba(10, 10, 20, 0.22));
 }
-.stop-b {
-  stop-color: var(--surface-3);
-}
-.body {
-  stroke: var(--separator);
-  stroke-width: 1;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.12));
-}
-.sheen {
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-}
-.seam {
-  fill: none;
-  stroke: var(--separator);
-  stroke-width: 1.5;
-  pointer-events: none;
-}
-.wheel-ridges {
-  stroke: color-mix(in srgb, var(--text) 18%, transparent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-.zone {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 1.5;
-  transition: fill 0.25s var(--ease), stroke 0.25s var(--ease);
-  outline: none;
-}
-rect.zone {
-  fill: var(--surface-2);
-  stroke: var(--separator);
-}
-.enabled {
-  cursor: pointer;
-}
-.zone.hovered,
-.enabled:hover,
-.enabled:focus-visible {
-  fill: color-mix(in srgb, var(--accent) 18%, transparent);
-  stroke: color-mix(in srgb, var(--accent) 50%, transparent);
-}
-.zone.active {
-  fill: color-mix(in srgb, var(--accent) 32%, transparent);
-  stroke: var(--accent);
+.led {
+  filter: drop-shadow(0 0 4px currentColor);
 }
 </style>

@@ -1,97 +1,125 @@
 <template>
-  <div
-    class="segmented"
-    role="radiogroup"
-    :aria-label="label"
-    :style="{ '--n': options.length, '--i': Math.max(0, index) }"
-    :class="{ small, disabled }"
-  >
-    <span v-if="index >= 0" class="indicator" />
-    <button
-      v-for="opt in options"
-      :key="opt.value"
-      type="button"
-      role="radio"
-      class="seg"
-      :class="{ active: opt.value === modelValue }"
-      :aria-checked="opt.value === modelValue"
-      :disabled="disabled"
-      @click="opt.value !== modelValue && emit('update:modelValue', opt.value)"
+  <div class="segmented" :class="{ disabled, scroll: minWidth > 0 }">
+    <div
+      ref="track"
+      class="seg-grid"
+      role="radiogroup"
+      :aria-label="label"
+      :style="{ '--n': options.length, '--i': Math.max(0, index), '--min': minWidth ? `${minWidth}px` : '0px' }"
+      @keydown="onKey"
     >
-      {{ opt.label }}
-    </button>
+      <span v-if="index >= 0" class="indicator" aria-hidden="true" />
+      <button
+        v-for="(opt, i) in options"
+        :key="String(opt.value)"
+        type="button"
+        role="radio"
+        class="seg"
+        :class="{ active: i === index }"
+        :aria-checked="i === index"
+        :tabindex="i === focusIndex ? 0 : -1"
+        :disabled="disabled"
+        @click="pick(i)"
+      >
+        {{ opt.label }}
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 
 const props = defineProps({
   modelValue: [String, Number, Boolean],
   /** [{ value, label }] */
   options: { type: Array, required: true },
   label: String,
-  small: Boolean,
   disabled: Boolean,
+  /** Largeur minimale d'un segment : au-delà, la piste défile horizontalement. */
+  minWidth: { type: Number, default: 0 },
 });
 const emit = defineEmits(["update:modelValue"]);
+const track = ref(null);
+
 const index = computed(() => props.options.findIndex((o) => o.value === props.modelValue));
+const focusIndex = computed(() => Math.max(0, index.value));
+
+function pick(i) {
+  const opt = props.options[i];
+  if (opt && opt.value !== props.modelValue) emit("update:modelValue", opt.value);
+}
+
+// Flèches gauche / droite, Début / Fin : comportement standard d'un groupe radio.
+async function onKey(e) {
+  const n = props.options.length;
+  const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+  let next = null;
+  if (e.key in moves) next = (focusIndex.value + moves[e.key] + n) % n;
+  else if (e.key === "Home") next = 0;
+  else if (e.key === "End") next = n - 1;
+  if (next == null) return;
+  e.preventDefault();
+  pick(next);
+  await nextTick();
+  track.value?.querySelectorAll(".seg")[next]?.focus();
+}
 </script>
 
 <style scoped>
 .segmented {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   padding: 2px;
   border-radius: 9px;
-  background: var(--fill);
-  isolation: isolate;
+  background: var(--track);
   width: 100%;
+}
+.segmented.scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented.scroll::-webkit-scrollbar {
+  display: none;
+}
+.seg-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(var(--min), 1fr));
+  isolation: isolate;
 }
 .indicator {
   position: absolute;
   z-index: -1;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / var(--n));
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--n));
   transform: translateX(calc(var(--i) * 100%));
   border-radius: 7px;
-  background: var(--bg-elevated);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+  background: var(--inverse);
   transition: transform 0.35s var(--spring);
-}
-:root[data-theme="dark"] .indicator {
-  background: #636366;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .indicator {
-    background: #636366;
-  }
 }
 .seg {
   position: relative;
-  height: 30px;
+  height: 32px;
   padding: 0 8px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: 7px;
   color: var(--text);
-  transition: opacity 0.2s;
+  transition: color 0.2s var(--ease);
 }
-.seg:not(.active):hover {
-  opacity: 0.65;
+.seg:not(.active):not(:disabled):hover {
+  background: var(--hover);
 }
 .seg.active {
+  color: var(--on-inverse);
   font-weight: 600;
 }
-.small .seg {
-  height: 26px;
-  font-size: 12px;
+.seg:focus-visible {
+  outline-offset: -2px;
 }
 .disabled {
   opacity: 0.5;

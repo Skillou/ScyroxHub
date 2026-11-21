@@ -1,20 +1,32 @@
 <template>
-  <button :type="type" class="btn" :class="[variant, size, { block, loading }]" :disabled="disabled || loading">
+  <component
+    :is="to ? RouterLink : 'button'"
+    :to="to"
+    :type="to ? undefined : type"
+    class="btn"
+    :class="[variant, size, { block, loading, icon: iconOnly }]"
+    :disabled="to ? undefined : disabled || loading"
+    :aria-busy="loading || undefined"
+  >
     <span v-if="loading" class="spinner" aria-hidden="true" />
     <slot />
-  </button>
+  </component>
 </template>
 
 <script setup>
+import { RouterLink } from "vue-router";
+
 defineProps({
-  /** primary | secondary | plain | destructive | tinted */
+  /** primary (noir) | secondary (gris) | ghost | danger (texte rouge) | danger-solid */
   variant: { type: String, default: "primary" },
-  /** sm | md | lg */
+  /** sm (32) | md (36) | lg (44) */
   size: { type: String, default: "md" },
   type: { type: String, default: "button" },
+  to: { type: [String, Object], default: null },
   block: Boolean,
   disabled: Boolean,
   loading: Boolean,
+  iconOnly: Boolean,
 });
 </script>
 
@@ -24,10 +36,12 @@ defineProps({
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 980px;
-  font-weight: 500;
+  border-radius: var(--r-pill);
+  font-weight: 600;
   white-space: nowrap;
-  transition: background 0.2s var(--ease), transform 0.15s var(--ease), opacity 0.2s;
+  text-decoration: none;
+  transition: background 0.2s var(--ease), transform 0.15s var(--ease), opacity 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 .btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -36,64 +50,60 @@ defineProps({
   opacity: 0.45;
 }
 .sm {
-  height: 30px;
+  height: 32px;
   padding: 0 14px;
   font-size: 13px;
 }
 .md {
-  height: 38px;
-  padding: 0 20px;
-  font-size: 15px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
 }
 .lg {
-  height: 50px;
-  padding: 0 30px;
-  font-size: 17px;
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+.icon {
+  padding: 0;
+  aspect-ratio: 1;
 }
 .block {
   width: 100%;
 }
 .primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--inverse);
+  color: var(--on-inverse);
 }
 .primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  box-shadow: 0 8px 22px rgba(10, 10, 10, 0.18);
 }
 .secondary {
-  background: var(--fill);
+  background: var(--btn-2);
   color: var(--text);
+  font-weight: 500;
 }
 .secondary:hover:not(:disabled) {
-  background: var(--fill-strong);
+  background: var(--btn-2-hover);
 }
-.tinted {
-  background: var(--accent-soft);
-  color: var(--accent);
+.ghost {
+  color: var(--text);
+  font-weight: 500;
 }
-.plain {
-  color: var(--accent);
-  padding-left: 4px;
-  padding-right: 4px;
+.ghost:hover:not(:disabled) {
+  background: var(--hover);
 }
-.plain:hover:not(:disabled) {
+.danger {
+  color: var(--danger);
+  font-weight: 500;
+  padding-left: 0;
+  padding-right: 0;
+}
+.danger:hover:not(:disabled) {
   text-decoration: underline;
 }
-.destructive {
-  background: var(--red);
+.danger-solid {
+  background: var(--danger);
   color: #fff;
-}
-.spinner {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

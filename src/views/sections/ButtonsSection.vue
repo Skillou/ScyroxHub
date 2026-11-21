@@ -1,333 +1,278 @@
 <template>
-  <div class="buttons-layout" :class="{ 'with-photo': photo }">
-    <DeviceShowcase
-      v-if="photo"
-      class="showcase"
-      :image="photo"
-      :alt="device.info?.name"
-      :items="showcaseItems"
-      :active="editing != null ? slots[editing]?.role : null"
-      :hovered="hoveredRole"
-      @select="(role) => open(slots.findIndex((s) => s.role === role))"
-      @hover="(role) => (hoveredRole = role)"
-      @error="photoFailed = true"
-    />
-    <div v-else class="illustration">
-      <MouseIllustration
-        interactive
-        :roles="slots.map((s) => s.role)"
-        :active="editing != null ? slots[editing]?.role : null"
-        :hovered="hoveredRole"
-        :led-color="ledColor"
-        @select="(role) => open(slots.findIndex((s) => s.role === role))"
-        @hover="(role) => (hoveredRole = role)"
-      />
-    </div>
+  <div class="page">
+    <header class="page-head">
+      <div>
+        <h1 class="page-title">{{ t("nav.buttons") }}</h1>
+        <p class="page-sub">{{ t("buttons.subtitle") }}</p>
+      </div>
+      <UiButton variant="secondary" :loading="restoring" @click="restoreDefaults">
+        <RotateCcw :size="15" aria-hidden="true" /> {{ t("buttons.reset") }}
+      </UiButton>
+    </header>
 
-    <UiGroup class="list" :footer="t('buttons.footer')">
-      <UiRow
-        v-for="(slot, i) in slots"
-        :key="i"
-        clickable
-        chevron
-        :label="tl(slot.label)"
-        :value="describeAction(cfg.buttons?.[i], t)"
-        @click="open(i)"
-        @mouseenter="hoveredRole = slot.role"
-        @mouseleave="hoveredRole = null"
-      />
-    </UiGroup>
+    <div class="layout">
+      <section class="schematic-card card" :aria-label="t('buttons.schematic')">
+        <MouseSchematic :items="items" :selected="slot?.role" :alt="device.info?.name" :led-color="ledColor" @select="selectRole" />
+      </section>
 
-    <UiSheet :open="editing != null" :title="editing != null ? tl(slots[editing].label) : ''" @close="close">
-      <template v-if="mode === 'list'">
-        <p v-if="slots[editing]?.role === 'left'" class="warning">
-          <TriangleAlert :size="16" /> {{ t("buttons.leftWarning") }}
-        </p>
-
-        <div v-for="g in groups" :key="g.id" class="picker-group">
-          <h3 class="picker-title">{{ t(g.label) }}</h3>
-          <div class="picker-card">
-            <template v-for="id in g.actions" :key="id">
-              <template v-if="id === 'media'">
-                <button
-                  v-for="u in mediaUsages"
-                  :key="u.usage"
-                  type="button"
-                  class="option"
-                  @click="choose({ id: 'media', usage: u.usage })"
-                >
-                  <span>{{ t(u.label) }}</span>
-                  <Check v-if="current?.id === 'media' && current.usage === u.usage" class="check" :size="18" :stroke-width="2.6" />
-                </button>
-              </template>
-              <button v-else-if="id === 'key'" type="button" class="option" @click="startCapture">
-                <span>{{ current?.id === "key" ? describeAction(current, t) : t("actions.key") }}</span>
-                <Check v-if="current?.id === 'key'" class="check" :size="18" :stroke-width="2.6" />
-                <ChevronRight v-else class="chev" :size="16" />
-              </button>
-              <button v-else type="button" class="option" @click="choose({ id })">
-                <span>{{ t(`actions.${id}`) }}</span>
-                <Check v-if="current?.id === id" class="check" :size="18" :stroke-width="2.6" />
-              </button>
-            </template>
+      <div class="side">
+        <section aria-labelledby="list-title">
+          <h2 id="list-title" class="list-title">{{ t("buttons.list") }}</h2>
+          <div class="card list">
+            <button
+              v-for="(it, i) in items"
+              :key="i"
+              type="button"
+              class="row-btn"
+              :class="{ on: i === selected }"
+              :aria-pressed="i === selected"
+              @click="selected = i"
+            >
+              <span class="bullet" aria-hidden="true" />
+              <span class="row-name">{{ it.label }}</span>
+              <span class="row-action">{{ it.value }}</span>
+              <ChevronRight :size="14" :stroke-width="2.4" class="chev" aria-hidden="true" />
+            </button>
           </div>
-        </div>
-      </template>
+        </section>
 
-      <template v-else>
-        <p class="capture-hint">{{ t("buttons.capture.hint") }}</p>
-        <div class="capture" :class="{ empty: !combo.length }">
-          <template v-if="combo.length">
-            <template v-for="(code, i) in combo" :key="code">
-              <span v-if="i" class="plus">+</span>
-              <kbd>{{ keyLabel(code) }}</kbd>
-            </template>
-          </template>
-          <span v-else class="waiting">{{ t("buttons.capture.empty") }}</span>
-        </div>
-        <p class="capture-max">{{ t("buttons.capture.max", { n: maxKeys }) }}</p>
-      </template>
+        <section v-if="slot" aria-labelledby="assign-title">
+          <h2 id="assign-title" class="list-title">{{ t("buttons.actionFor", { name: tl(slot.label) }) }}</h2>
+          <div class="card assign">
+            <UiSegmented v-model="category" :options="categoryOptions" :label="t('buttons.category')" />
 
-      <template v-if="mode === 'capture'" #footer>
-        <UiButton variant="secondary" @click="combo = []">{{ t("buttons.capture.clear") }}</UiButton>
-        <UiButton :disabled="!combo.length" @click="choose({ id: 'key', codes: [...combo] })">{{ t("common.save") }}</UiButton>
-      </template>
-    </UiSheet>
+            <p v-if="slot.role === 'left' && current?.id === 'left'" class="note warn">
+              <TriangleAlert :size="15" /> {{ t("buttons.leftWarning") }}
+            </p>
+
+            <ShortcutCapture
+              v-if="category === 'keyboard'"
+              :current="current?.id === 'key' ? current.codes ?? [] : []"
+              :max-keys="caps.maxKeys ?? 4"
+              @assign="(codes) => assign({ id: 'key', codes })"
+            />
+            <div v-else class="options" role="listbox" :aria-label="t('buttons.actionFor', { name: tl(slot.label) })">
+              <button
+                v-for="o in options"
+                :key="o.key"
+                type="button"
+                role="option"
+                class="opt"
+                :aria-selected="o.on"
+                @click="!o.on && assign(o.action)"
+              >
+                <span>{{ o.label }}</span>
+                <Check v-if="o.on" :size="18" :stroke-width="2.6" class="check" :aria-label="t('buttons.selected')" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from "vue";
-import DeviceShowcase from "@/ui/DeviceShowcase.vue";
-import { Check, ChevronRight, TriangleAlert } from "lucide-vue-next";
-import UiGroup from "@/ui/UiGroup.vue";
-import UiRow from "@/ui/UiRow.vue";
-import UiSheet from "@/ui/UiSheet.vue";
+import { computed, ref, watch } from "vue";
+import { Check, ChevronRight, RotateCcw, TriangleAlert } from "lucide-vue-next";
 import UiButton from "@/ui/UiButton.vue";
-import MouseIllustration from "@/ui/MouseIllustration.vue";
+import UiSegmented from "@/ui/UiSegmented.vue";
+import MouseSchematic from "@/ui/MouseSchematic.vue";
+import ShortcutCapture from "./buttons/ShortcutCapture.vue";
 import { device, setSetting } from "@/core/device/store.js";
 import { ACTION_GROUPS, MEDIA_USAGES, describeAction } from "@/core/device/actions.js";
-import { isModifier, keyByCode, keyLabel } from "@/core/keyboard/hidKeys.js";
+import { defaultActionFor } from "@/core/device/profiles.js";
+import { toast } from "@/core/toast.js";
 import { t, tl } from "@/i18n/index.js";
 
 const caps = computed(() => device.capabilities?.buttons ?? { slots: [], actions: [], media: [], maxKeys: 4 });
 const cfg = computed(() => device.config ?? {});
 const slots = computed(() => caps.value.slots);
-const maxKeys = computed(() => caps.value.maxKeys ?? 4);
-const ledColor = computed(() => {
-  const d = cfg.value.dpi;
-  return d?.stages?.[d.active]?.color ?? "var(--accent)";
-});
 
-const groups = computed(() =>
-  ACTION_GROUPS.map((g) => ({ ...g, actions: g.actions.filter((a) => caps.value.actions.includes(a)) })).filter(
-    (g) => g.actions.length
-  )
-);
-const mediaUsages = computed(() => MEDIA_USAGES.filter((m) => caps.value.media?.includes(m.usage)));
-
-// Photo du modèle si le pilote en fournit une (sinon dessin générique).
-const photoFailed = ref(false);
-const photo = computed(() => (photoFailed.value ? null : device.info?.image ?? null));
-watch(
-  () => device.info?.image?.src,
-  () => (photoFailed.value = false)
-);
-const showcaseItems = computed(() =>
+const items = computed(() =>
   slots.value.map((s, i) => ({ role: s.role, label: tl(s.label), value: describeAction(cfg.value.buttons?.[i], t) }))
 );
+const ledColor = computed(() => {
+  const d = cfg.value.dpi;
+  return device.capabilities?.dpi?.colors ? d?.stages?.[d.active]?.color ?? null : null;
+});
 
-const editing = ref(null);
-const hoveredRole = ref(null);
-const mode = ref("list");
-const current = computed(() => (editing.value != null ? cfg.value.buttons?.[editing.value] : null));
-
-function open(index) {
-  if (index < 0) return;
-  editing.value = index;
-  mode.value = "list";
-}
-
-function close() {
-  stopCapture();
-  editing.value = null;
-}
-
-async function choose(action) {
-  const index = editing.value;
-  close();
-  await setSetting(`buttons.${index}`, action);
-}
-
-// ── Capture clavier ──
-const combo = ref([]);
-const held = new Set();
-
-function onKeyDown(e) {
-  if (e.key === "Escape" && !combo.value.length) return; // laisse fermer la feuille
-  e.preventDefault();
-  e.stopPropagation();
-  if (e.repeat || !keyByCode(e.code)) return;
-  if (isModifier(e.code)) {
-    held.add(e.code);
-    combo.value = [...held].slice(0, maxKeys.value);
-  } else {
-    combo.value = [...held, e.code].slice(0, maxKeys.value);
+const selected = ref(0);
+const slot = computed(() => slots.value[selected.value] ?? null);
+const current = computed(() => cfg.value.buttons?.[selected.value] ?? null);
+watch(
+  () => slots.value.length,
+  (n) => {
+    if (selected.value >= n) selected.value = 0;
   }
-}
-function onKeyUp(e) {
-  held.delete(e.code);
+);
+function selectRole(role) {
+  const i = slots.value.findIndex((s) => s.role === role);
+  if (i !== -1) selected.value = i;
 }
 
-function startCapture() {
-  mode.value = "capture";
-  combo.value = current.value?.id === "key" ? [...(current.value.codes ?? [])] : [];
-  held.clear();
-  window.addEventListener("keydown", onKeyDown, true);
-  window.addEventListener("keyup", onKeyUp, true);
+// ── Catégories ──
+const groups = computed(() =>
+  ACTION_GROUPS.map((g) => ({ ...g, actions: g.actions.filter((a) => caps.value.actions.includes(a)) })).filter((g) => g.actions.length)
+);
+const categoryOptions = computed(() => groups.value.map((g) => ({ value: g.id, label: t(g.label) })));
+const groupOf = (action) => groups.value.find((g) => g.actions.includes(action?.id))?.id ?? groups.value[0]?.id;
+
+const category = ref(groupOf(current.value));
+// En changeant de bouton, on ouvre la catégorie de son action actuelle.
+watch(selected, () => (category.value = groupOf(current.value)));
+
+const options = computed(() => {
+  const g = groups.value.find((x) => x.id === category.value);
+  if (!g) return [];
+  const list = [];
+  for (const id of g.actions) {
+    if (id === "media") {
+      for (const m of MEDIA_USAGES.filter((u) => caps.value.media?.includes(u.usage))) {
+        list.push({ key: `media-${m.usage}`, label: t(m.label), action: { id: "media", usage: m.usage }, on: current.value?.id === "media" && current.value.usage === m.usage });
+      }
+    } else if (id !== "key") {
+      list.push({ key: id, label: t(`actions.${id}`), action: { id }, on: current.value?.id === id });
+    }
+  }
+  return list;
+});
+
+async function assign(action) {
+  const ok = await setSetting(`buttons.${selected.value}`, action);
+  if (ok) toast(`${tl(slot.value.label)} → ${describeAction(action, t)}`, { type: "success", duration: 1800 });
 }
-function stopCapture() {
-  window.removeEventListener("keydown", onKeyDown, true);
-  window.removeEventListener("keyup", onKeyUp, true);
-  held.clear();
+
+// ── Restaurer par défaut ──
+const restoring = ref(false);
+async function restoreDefaults() {
+  restoring.value = true;
+  let changed = 0;
+  let failed = 0;
+  for (const [i, s] of slots.value.entries()) {
+    const def = defaultActionFor(s.role, caps.value.actions);
+    if (!def || JSON.stringify(def) === JSON.stringify(cfg.value.buttons?.[i])) continue;
+    changed++;
+    if (!(await setSetting(`buttons.${i}`, def, { quiet: true }))) failed++;
+  }
+  restoring.value = false;
+  if (failed) toast(t("errors.write"), { type: "error" });
+  else toast(changed ? t("buttons.resetDone") : t("buttons.resetNone"), { type: changed ? "success" : "info" });
 }
-onBeforeUnmount(stopCapture);
 </script>
 
 <style scoped>
-.buttons-layout {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 32px;
-  align-items: start;
+.page {
+  gap: 24px;
 }
-.buttons-layout.with-photo {
-  grid-template-columns: 1fr;
-  gap: 28px;
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
 }
-.illustration {
-  position: sticky;
-  top: 48px;
-  padding: 8px 12px;
+.schematic-card {
+  flex: 1 1 380px;
+  border-radius: var(--r-hero);
+  padding: 32px;
+  display: flex;
+  justify-content: center;
 }
-.list {
+.side {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   min-width: 0;
 }
-
-.warning {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  padding: 10px 14px;
-  margin-bottom: 18px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--orange) 12%, transparent);
-  font-size: 13px;
-}
-.warning svg {
-  color: var(--orange);
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.picker-group + .picker-group {
-  margin-top: 20px;
-}
-.picker-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  padding: 0 14px 6px;
-}
-.picker-card {
-  border-radius: var(--radius);
-  background: var(--surface-2);
+.list {
   overflow: hidden;
 }
-.option {
+.row-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  text-align: left;
+  transition: background 0.15s var(--ease);
+}
+.row-btn + .row-btn {
+  border-top: 1px solid var(--line);
+}
+.row-btn:hover {
+  background: var(--hover);
+}
+.row-btn.on {
+  background: rgba(124, 92, 240, 0.1);
+}
+.row-btn:focus-visible {
+  outline-offset: -2px;
+}
+.bullet {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.row-btn.on .bullet {
+  background: var(--violet);
+}
+.row-name {
+  flex: 1 1 auto;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.row-action {
+  color: var(--text-2);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.chev {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.assign {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+}
+.opt {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   min-height: 44px;
-  padding: 10px 14px;
+  padding: 0 10px;
+  border-radius: 8px;
   text-align: left;
-  font-size: 15px;
+  transition: background 0.15s var(--ease);
 }
-.option + .option {
-  border-top: 0.5px solid var(--separator);
+.opt:hover {
+  background: var(--hover);
 }
-.option:hover {
-  background: var(--fill);
+.opt[aria-selected="true"] {
+  font-weight: 600;
 }
 .check {
-  color: var(--accent);
-}
-.chev {
-  color: var(--text-3);
+  color: var(--violet);
+  flex-shrink: 0;
 }
 
-.capture-hint {
-  color: var(--text-2);
-  font-size: 15px;
-}
-.capture {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 120px;
-  margin-top: 16px;
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  border: 2px solid var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-.capture.empty {
-  animation: blink 1.6s ease-in-out infinite;
-}
-@keyframes blink {
-  50% {
-    box-shadow: 0 0 0 8px var(--accent-soft);
-  }
-}
-kbd {
-  min-width: 44px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--bg-elevated);
-  box-shadow: 0 2px 0 var(--separator), 0 0 0 0.5px var(--separator);
-  font-family: var(--font);
-  font-size: 17px;
-  font-weight: 600;
-  text-align: center;
-}
-.plus {
-  color: var(--text-3);
-  font-weight: 600;
-}
-.waiting {
-  color: var(--text-3);
-}
-.capture-max {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--text-3);
-  text-align: center;
-}
-
-@media (max-width: 820px) {
-  .buttons-layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .illustration {
-    position: static;
-    width: 150px;
-    margin: 0 auto;
+@media (max-width: 700px) {
+  .schematic-card {
+    padding: 16px;
   }
 }
 </style>

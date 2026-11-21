@@ -1,100 +1,63 @@
 <template>
-  <div v-if="device.info" class="layout">
-    <aside class="sidebar">
-      <div class="device-card">
-        <div class="device-visual">
-          <img v-if="device.info.image" class="device-photo" :src="device.info.image.src" alt="" />
-          <MouseIllustration v-else :roles="slotRoles" :led-color="activeColor" />
+  <div v-if="device.info" class="shell">
+    <a href="#main" class="skip" @click.prevent="focusMain">{{ t("nav.main") }}</a>
+    <AppTopBar />
+    <div class="frame">
+      <AppSidebar :items="visibleSections" @switch="switchDevice" />
+
+      <main id="main" ref="main" class="main" tabindex="-1">
+        <div class="main-inner" :class="{ narrow: route.meta.narrow }">
+          <section v-if="!device.config" class="asleep card" aria-live="polite">
+            <div class="asleep-visual">
+              <DeviceVisual :label="device.info.name" />
+              <span class="zz" aria-hidden="true"><MoonStar :size="22" /></span>
+            </div>
+            <h1 class="asleep-title">{{ t("asleep.title") }}</h1>
+            <p class="asleep-body">{{ t("asleep.body") }}</p>
+            <span class="status-pill"><span class="spinner" aria-hidden="true" /> {{ device.info.name }}</span>
+          </section>
+
+          <RouterView v-else v-slot="{ Component }">
+            <Transition name="section" mode="out-in">
+              <component :is="Component" :key="route.name" />
+            </Transition>
+          </RouterView>
         </div>
-        <div class="device-meta">
-          <h1 class="device-name">{{ device.info.name }}</h1>
-          <p class="device-status">
-            <span class="dot" :class="{ online: device.status.online }" />
-            {{ statusText }}
-          </p>
-          <p v-if="battery" class="device-battery tabular">
-            <BatteryGlyph :level="battery.level" :charging="battery.charging" />
-            {{ battery.level }} %
-          </p>
-        </div>
-      </div>
-
-      <nav class="nav" :aria-label="t('app.name')">
-        <RouterLink v-for="s in visibleSections" :key="s.name" :to="{ name: s.name }" class="nav-item" active-class="active">
-          <IconTile :icon="s.meta.icon" :color="s.meta.color" :size="26" />
-          <span>{{ t(s.meta.title) }}</span>
-        </RouterLink>
-      </nav>
-
-      <div class="sidebar-foot">
-        <Transition name="fade">
-          <span v-if="device.saving" class="saving"><span class="spinner" /> {{ t("common.saving") }}</span>
-        </Transition>
-        <button type="button" class="switch" @click="switchDevice">
-          <ArrowLeftRight :size="15" /> {{ t("device.switch") }}
-        </button>
-      </div>
-    </aside>
-
-    <main class="content">
-      <div class="content-inner">
-        <header class="page-head">
-          <h2 class="page-title">{{ t(route.meta.title || "") }}</h2>
-          <p v-if="route.meta.subtitle" class="page-subtitle">{{ t(route.meta.subtitle) }}</p>
-        </header>
-
-        <div v-if="!device.config" class="asleep">
-          <div class="asleep-icon"><Moon :size="28" /></div>
-          <h3>{{ t("asleep.title") }}</h3>
-          <p>{{ t("asleep.body") }}</p>
-        </div>
-        <RouterView v-else v-slot="{ Component }">
-          <Transition name="section" mode="out-in">
-            <component :is="Component" :key="route.name" />
-          </Transition>
-        </RouterView>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ArrowLeftRight, Moon } from "lucide-vue-next";
-import IconTile from "@/ui/IconTile.vue";
-import BatteryGlyph from "@/ui/BatteryGlyph.vue";
-import MouseIllustration from "@/ui/MouseIllustration.vue";
+import { MoonStar } from "lucide-vue-next";
+import AppTopBar from "./shell/AppTopBar.vue";
+import AppSidebar from "./shell/AppSidebar.vue";
+import DeviceVisual from "@/ui/DeviceVisual.vue";
 import { device, disconnect } from "@/core/device/store.js";
 import { sections } from "@/router/sections.js";
 import { t } from "@/i18n/index.js";
 
 const route = useRoute();
 const router = useRouter();
+const main = ref(null);
 
 const caps = computed(() => device.capabilities ?? {});
 const visibleSections = computed(() => sections.filter((s) => s.meta.visible(caps.value)));
-const slotRoles = computed(() => caps.value.buttons?.slots?.map((s) => s.role) ?? ["left", "right", "middle"]);
-const battery = computed(() => (caps.value.battery ? device.status.battery : null));
-const activeColor = computed(() => {
-  const dpi = device.config?.dpi;
-  return dpi?.stages?.[dpi.active]?.color ?? "var(--accent)";
-});
 
-const statusText = computed(() => {
-  if (device.info.virtual) return t("status.demo");
-  if (!device.status.online) return t("status.asleep");
-  return device.info.wired ? t("status.wired") : t("status.wireless");
-});
-
-// Si la section courante n'existe pas pour ce pilote, on va à la première disponible.
+// Si l'écran courant n'existe pas pour ce pilote, on va au premier disponible.
 watch(
   [visibleSections, () => route.name],
   ([list, name]) => {
-    if (list.length && !list.some((s) => s.name === name)) router.replace({ name: list[0].name });
+    if (list.length && name && !list.some((s) => s.name === name)) router.replace({ name: list[0].name });
   },
   { immediate: true }
 );
+
+function focusMain() {
+  main.value?.focus();
+}
 
 async function switchDevice() {
   await disconnect();
@@ -103,193 +66,97 @@ async function switchDevice() {
 </script>
 
 <style scoped>
-.layout {
-  display: grid;
-  grid-template-columns: 280px 1fr;
+.shell {
   min-height: 100dvh;
 }
-
-/* ─── Sidebar ─── */
-.sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: 20px 14px 16px;
-  background: var(--sidebar);
-  backdrop-filter: saturate(180%) blur(30px);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  border-right: 0.5px solid var(--separator);
-}
-.device-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 10px 22px;
-}
-.device-visual {
-  width: 46px;
-  flex-shrink: 0;
-}
-.device-photo {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2));
-}
-.device-meta {
-  min-width: 0;
-}
-.device-name {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.device-status,
-.device-battery {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--text-2);
-  margin-top: 2px;
-}
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--orange);
-}
-.dot.online {
-  background: var(--green);
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 9px;
-  color: var(--text);
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--inverse);
+  color: var(--on-inverse);
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 450;
-  transition: background 0.15s var(--ease);
+  font-weight: 600;
 }
-.nav-item:hover {
-  background: var(--fill);
+.skip:focus {
+  top: 16px;
 }
-.nav-item.active {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 550;
-}
-
-.sidebar-foot {
-  margin-top: auto;
+.frame {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 10px;
+  align-items: flex-start;
 }
-.saving {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-2);
-}
-.spinner {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  border-right-color: transparent;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--accent);
-  padding: 6px 0;
-}
-.switch:hover {
-  text-decoration: underline;
-}
-
-/* ─── Content ─── */
-.content {
+.main {
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 48px 32px 80px;
+  padding: 40px 48px 64px;
+  outline: none;
 }
-.content-inner {
-  max-width: 720px;
+.main-inner {
+  max-width: 1040px;
   margin: 0 auto;
 }
-.page-head {
-  margin-bottom: 32px;
-  padding: 0 4px;
-}
-.page-title {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-.page-subtitle {
-  margin-top: 6px;
-  font-size: 17px;
-  color: var(--text-2);
+.main-inner.narrow {
+  max-width: 760px;
 }
 
 .asleep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  padding: 64px 24px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  gap: 12px;
+  padding: 48px 24px;
+  border-radius: var(--r-hero);
+  margin-top: 24px;
 }
-.asleep-icon {
-  display: inline-grid;
+.asleep-visual {
+  position: relative;
+  width: 120px;
+  height: 170px;
+  display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  margin-bottom: 16px;
-  animation: pulse 2.4s ease-in-out infinite;
+  margin-bottom: 8px;
+  opacity: 0.85;
+  animation: doze 3.2s ease-in-out infinite;
 }
-@keyframes pulse {
+.asleep-visual :deep(img),
+.asleep-visual :deep(svg.mouse) {
+  max-height: 170px;
+  width: auto;
+}
+.zz {
+  position: absolute;
+  top: -6px;
+  right: -18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--violet-light), var(--violet));
+  box-shadow: 0 8px 20px rgba(124, 92, 240, 0.35);
+}
+@keyframes doze {
   50% {
-    transform: scale(1.08);
+    transform: translateY(-6px);
   }
 }
-.asleep h3 {
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.asleep-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
-.asleep p {
-  margin: 8px auto 0;
-  max-width: 400px;
+.asleep-body {
+  max-width: 460px;
   color: var(--text-2);
+  font-size: 15px;
+}
+.asleep .status-pill {
+  margin-top: 8px;
 }
 
 .section-enter-active,
@@ -303,58 +170,14 @@ async function switchDevice() {
 .section-leave-to {
   opacity: 0;
 }
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
 
-/* ─── Mobile ─── */
-@media (max-width: 820px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 900px) {
+  .frame {
+    flex-direction: column;
+    align-items: stretch;
   }
-  .sidebar {
-    min-width: 0;
-    position: sticky;
-    z-index: 20;
-    height: auto;
-    padding: 12px 0 0;
-    border-right: none;
-    border-bottom: 0.5px solid var(--separator);
-  }
-  .device-card {
-    padding: 0 16px 10px;
-  }
-  .device-visual {
-    width: 30px;
-  }
-  .nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 0 12px 10px;
-    scrollbar-width: none;
-  }
-  .nav-item {
-    flex-shrink: 0;
-  }
-  .sidebar-foot {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    padding: 0;
-  }
-  .saving {
-    display: none;
-  }
-  .content {
-    padding: 28px 16px 64px;
-  }
-  .page-title {
-    font-size: 28px;
+  .main {
+    padding: 20px 16px 64px;
   }
 }
 </style>

@@ -1,11 +1,20 @@
 <template>
   <Teleport to="body">
     <Transition name="sheet">
-      <div v-if="open" class="backdrop" @click.self="emit('close')" @keydown.esc="emit('close')">
-        <div ref="panel" class="sheet" role="dialog" aria-modal="true" :aria-label="title" tabindex="-1" :style="{ maxWidth: width }">
+      <div v-if="open" class="backdrop" @click.self="emit('close')">
+        <div
+          ref="panel"
+          class="sheet"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="titleId"
+          tabindex="-1"
+          :style="{ maxWidth: width }"
+          @keydown="onKeydown"
+        >
           <header class="head">
-            <h2 class="title">{{ title }}</h2>
-            <button type="button" class="close" :aria-label="t('common.done')" @click="emit('close')">
+            <h2 :id="titleId" class="title">{{ title }}</h2>
+            <button type="button" class="close" :aria-label="t('common.close')" @click="emit('close')">
               <X :size="15" :stroke-width="2.6" />
             </button>
           </header>
@@ -22,24 +31,53 @@
 </template>
 
 <script setup>
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { X } from "lucide-vue-next";
 import { t } from "@/i18n/index.js";
 
-const props = defineProps({ open: Boolean, title: String, width: { type: String, default: "460px" } });
+const props = defineProps({ open: Boolean, title: String, width: { type: String, default: "440px" } });
 const emit = defineEmits(["close"]);
 const panel = ref(null);
+const titleId = `sheet-${useId()}`;
+let returnFocus = null;
 
 watch(
   () => props.open,
   async (open) => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     if (open) {
+      returnFocus = document.activeElement;
       await nextTick();
-      panel.value?.focus();
+      const first = panel.value?.querySelector("[autofocus]") ?? panel.value;
+      first?.focus();
+    } else {
+      returnFocus?.focus?.();
+      returnFocus = null;
     }
   }
 );
+onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
+
+// Échap ferme, Tab reste dans la fenêtre.
+function onKeydown(e) {
+  if (e.key === "Escape") {
+    e.stopPropagation();
+    emit("close");
+    return;
+  }
+  if (e.key !== "Tab" || !panel.value) return;
+  const items = [...panel.value.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select, textarea, [tabindex="0"]')];
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
 </script>
 
 <style scoped>
@@ -50,54 +88,69 @@ watch(
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 10, 16, 0.28);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .sheet {
   width: 100%;
   max-height: min(720px, calc(100dvh - 32px));
   display: flex;
   flex-direction: column;
-  background: var(--bg-elevated);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
   outline: none;
+}
+:root[data-theme="dark"] .sheet {
+  background: rgba(30, 30, 38, 0.92);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sheet {
+    background: rgba(30, 30, 38, 0.92);
+  }
 }
 .head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 20px 12px 24px;
+  gap: 12px;
+  padding: 22px 20px 10px 24px;
 }
 .title {
-  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .close {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--fill);
+  background: var(--btn-2);
   color: var(--text-2);
 }
 .close:hover {
-  background: var(--fill-strong);
+  background: var(--btn-2-hover);
 }
 .body {
-  padding: 4px 24px 24px;
+  padding: 4px 24px 20px;
   overflow-y: auto;
+  color: var(--text-2);
+  font-size: 14px;
 }
 .foot {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
-  padding: 14px 24px 22px;
+  padding: 6px 24px 22px;
 }
 
 .sheet-enter-active,
@@ -125,7 +178,8 @@ watch(
   }
   .sheet {
     max-width: none !important;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 </style>

@@ -1,38 +1,38 @@
-import { Gauge, Crosshair, MousePointerClick, BatteryMedium, Settings } from "lucide-vue-next";
+import { Gauge, LayoutGrid, Layers, Mouse, SlidersHorizontal } from "lucide-vue-next";
 
 /**
- * Sections de configuration. Chacune déclare quand elle est visible
+ * Écrans de configuration. Chacun déclare quand il est visible
  * en fonction des capacités du pilote : ajouter une page = ajouter une entrée.
  */
 export const sections = [
   {
-    path: "performance",
-    name: "performance",
-    component: () => import("@/views/sections/PerformanceSection.vue"),
-    meta: { title: "nav.performance", subtitle: "performance.subtitle", icon: Gauge, color: "accent", visible: (c) => c.dpi || c.pollingRates },
-  },
-  {
-    path: "sensor",
-    name: "sensor",
-    component: () => import("@/views/sections/SensorSection.vue"),
-    meta: { title: "nav.sensor", subtitle: "sensor.subtitle", icon: Crosshair, color: "purple", visible: (c) => c.lod || c.toggles?.length || c.debounce },
+    path: "overview",
+    name: "overview",
+    component: () => import("@/views/sections/OverviewSection.vue"),
+    meta: { title: "nav.overview", icon: LayoutGrid, visible: () => true },
   },
   {
     path: "buttons",
     name: "buttons",
     component: () => import("@/views/sections/ButtonsSection.vue"),
-    meta: { title: "nav.buttons", subtitle: "buttons.subtitle", icon: MousePointerClick, color: "orange", visible: (c) => c.buttons?.slots?.length },
+    meta: { title: "nav.buttons", icon: Mouse, visible: (c) => !!c.buttons?.slots?.length },
   },
   {
-    path: "power",
-    name: "power",
-    component: () => import("@/views/sections/PowerSection.vue"),
-    meta: { title: "nav.power", subtitle: "power.subtitle", icon: BatteryMedium, color: "green", visible: (c) => c.battery || c.sleep },
+    path: "performance",
+    name: "performance",
+    component: () => import("@/views/sections/PerformanceSection.vue"),
+    meta: { title: "nav.performance", icon: Gauge, visible: (c) => !!(c.dpi || c.pollingRates?.length || c.lod?.length) },
   },
   {
-    path: "general",
-    name: "general",
-    component: () => import("@/views/sections/GeneralSection.vue"),
-    meta: { title: "nav.general", subtitle: "general.subtitle", icon: Settings, color: "gray", visible: () => true },
+    path: "settings",
+    name: "settings",
+    component: () => import("@/views/sections/SettingsSection.vue"),
+    meta: { title: "nav.settings", icon: SlidersHorizontal, narrow: true, visible: () => true },
+  },
+  {
+    path: "profiles",
+    name: "profiles",
+    component: () => import("@/views/sections/ProfilesSection.vue"),
+    meta: { title: "nav.profiles", icon: Layers, visible: () => true },
   },
 ];

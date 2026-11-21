@@ -1,11 +1,11 @@
 <template>
-  <div class="stepper">
-    <button type="button" :disabled="modelValue <= min" aria-label="−" @click="emit('update:modelValue', modelValue - 1)">
-      <Minus :size="16" :stroke-width="2.5" />
+  <div class="stepper" role="group" :aria-label="label">
+    <button type="button" :disabled="!canDecrement || disabled" :aria-label="decrementLabel" @click="emit('decrement')">
+      <Minus :size="16" :stroke-width="2.4" />
     </button>
-    <span class="sep" />
-    <button type="button" :disabled="modelValue >= max" aria-label="+" @click="emit('update:modelValue', modelValue + 1)">
-      <Plus :size="16" :stroke-width="2.5" />
+    <output class="value tabular" aria-live="polite">{{ display }}</output>
+    <button type="button" :disabled="!canIncrement || disabled" :aria-label="incrementLabel" @click="emit('increment')">
+      <Plus :size="16" :stroke-width="2.4" />
     </button>
   </div>
 </template>
@@ -13,35 +13,47 @@
 <script setup>
 import { Minus, Plus } from "lucide-vue-next";
 
-defineProps({ modelValue: { type: Number, required: true }, min: { type: Number, default: 0 }, max: { type: Number, default: 10 } });
-const emit = defineEmits(["update:modelValue"]);
+defineProps({
+  display: { type: [String, Number], required: true },
+  label: String,
+  canDecrement: { type: Boolean, default: true },
+  canIncrement: { type: Boolean, default: true },
+  disabled: Boolean,
+  decrementLabel: { type: String, default: "−" },
+  incrementLabel: { type: String, default: "+" },
+});
+const emit = defineEmits(["decrement", "increment"]);
 </script>
 
 <style scoped>
 .stepper {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  border-radius: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
   background: var(--fill);
+  flex-shrink: 0;
 }
 button {
-  width: 46px;
-  height: 100%;
+  width: 40px;
+  height: 36px;
   display: grid;
   place-items: center;
-  color: var(--text);
   border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  transition: transform 0.15s var(--ease), opacity 0.2s;
 }
-button:hover:not(:disabled) {
-  background: var(--fill);
+button:active:not(:disabled) {
+  transform: scale(0.94);
 }
 button:disabled {
-  color: var(--text-3);
+  opacity: 0.4;
 }
-.sep {
-  width: 1px;
-  height: 18px;
-  background: var(--separator);
+.value {
+  min-width: 72px;
+  text-align: center;
+  font-weight: 600;
 }
 </style>

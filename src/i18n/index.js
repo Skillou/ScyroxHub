@@ -42,6 +42,14 @@ export function t(key, params) {
   return str;
 }
 
+/** Valeur brute (tableau, objet) d'une clé, ex. tm("polling.drain"). */
+export function tm(key) {
+  return lookup(messages[locale.value], key) ?? lookup(messages.en, key);
+}
+
+/** Formatage des nombres selon la langue (1 000 / 1,000). */
+export const fmt = (n, options) => new Intl.NumberFormat(locale.value, options).format(n);
+
 /** Libellé venant d'un pilote : clé i18n ou objet { fr, en }. */
 export function tl(label) {
   if (!label) return "";

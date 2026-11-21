@@ -1,5 +1,5 @@
 <template>
-  <div class="host" aria-live="polite">
+  <div class="host" role="status" aria-live="polite">
     <TransitionGroup name="toast">
       <div v-for="item in toasts" :key="item.id" class="toast" :class="item.type">
         <CircleAlert v-if="item.type === 'error'" :size="18" />
@@ -20,7 +20,7 @@ import { toasts } from "@/core/toast.js";
 .host {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 200;
   display: flex;
@@ -35,24 +35,26 @@ import { toasts } from "@/core/toast.js";
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: var(--shadow-lg);
-  border: 0.5px solid var(--separator);
+  min-height: 44px;
+  padding: 10px 18px 10px 14px;
+  border-radius: var(--r-pill);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  box-shadow: 0 14px 40px rgba(10, 10, 10, 0.25);
   font-size: 14px;
   font-weight: 500;
 }
 .toast.error svg {
-  color: var(--red);
+  color: #ff6b6b;
 }
 .toast.success svg {
-  color: var(--green);
+  color: #4cd98a;
 }
 .toast.info svg {
-  color: var(--accent);
+  color: #9dbbff;
+}
+:root[data-theme="dark"] .toast.error svg {
+  color: var(--danger);
 }
 .toast-enter-active,
 .toast-leave-active {
