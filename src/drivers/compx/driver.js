@@ -118,8 +118,8 @@ export const DPI_CODECS = { step50: DPI_STEP50, atk: DPI_ATK };
 
 // ── Autres encodages ─────────────────────────────────────────────────────────
 
-const decodeRate = (v) => (v >= 0x10 ? (v / 0x10) * 2000 : v > 0 ? Math.round(1000 / v) : 1000);
-const encodeRate = (hz) => (hz <= 1000 ? Math.round(1000 / hz) : (hz / 2000) * 0x10);
+export const decodeRate = (v) => (v >= 0x10 ? (v / 0x10) * 2000 : v > 0 ? Math.round(1000 / v) : 1000);
+export const encodeRate = (hz) => (hz <= 1000 ? Math.round(1000 / hz) : (hz / 2000) * 0x10);
 
 const toHex = (f, a) => "#" + [f[a], f[a + 1], f[a + 2]].map((b) => (b ?? 0).toString(16).padStart(2, "0")).join("");
 function encodeColor(hex) {
@@ -127,7 +127,7 @@ function encodeColor(hex) {
   return withCrc([(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]);
 }
 
-function decodeShortcut(b) {
+export function decodeShortcut(b) {
   const count = b?.[0];
   if (!count || count > MAX_SHORTCUT_KEYS * 2 + 2) return null;
   const ctx = [];
@@ -138,16 +138,16 @@ function decodeShortcut(b) {
   const codes = ctx.map((c) => keyByHid(c.type, c.value)?.code).filter(Boolean);
   return codes.length ? { id: "key", codes } : null;
 }
-function encodeShortcut(codes) {
+export function encodeShortcut(codes) {
   const keys = codes.map(keyByCode).filter(Boolean).slice(0, MAX_SHORTCUT_KEYS);
   const out = [keys.length * 2];
   for (const k of keys) out.push(k.type | 0x80, k.usage & 0xff, (k.usage >> 8) & 0xff); // appui
   for (const k of [...keys].reverse()) out.push(k.type | 0x40, k.usage & 0xff, (k.usage >> 8) & 0xff); // relâchement
   return withCrc(out);
 }
-const encodeMedia = (u) => withCrc([0x02, 0x82, u & 0xff, u >> 8, 0x42, u & 0xff, u >> 8]);
+export const encodeMedia = (u) => withCrc([0x02, 0x82, u & 0xff, u >> 8, 0x42, u & 0xff, u >> 8]);
 
-function decodeButton(code, shortcut) {
+export function decodeButton(code, shortcut) {
   for (const [id, c] of Object.entries(BUTTON_CODES)) {
     if (c[0] === code[0] && c[1] === code[1] && c[2] === code[2]) return { id };
   }
