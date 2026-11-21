@@ -1,5 +1,5 @@
 <template>
-  <section class="polling" aria-labelledby="polling-title" :style="{ '--glow': glow, '--glow-x': `${glowX}%` }">
+  <section class="polling" aria-labelledby="polling-title" :style="{ '--glow': glow, '--glow-x': `${glowX}%` }" @pointermove="onPointerMove">
     <div class="glow" aria-hidden="true" />
 
     <div class="head">
@@ -73,6 +73,18 @@
     </div>
 
     <div class="bottom">
+      <div class="tile meter" :class="{ live: measured != null }" aria-live="off">
+        <span class="tile-label">
+          <span class="live-dot" aria-hidden="true" />
+          {{ t("polling.measure") }}
+        </span>
+        <span class="tile-value tabular">{{ measured != null ? `${fmt(measured)} Hz` : "—" }}</span>
+        <span class="meter-sub">
+          <template v-if="peak != null">{{ t("polling.peak", { n: fmt(peak) }) }}</template>
+          <template v-else>{{ t("polling.measureHint") }}</template>
+        </span>
+        <span v-if="peak != null && peak < modelValue * 0.8" class="meter-sub warn">{{ t("polling.measureLow") }}</span>
+      </div>
       <div class="tile">
         <span class="tile-label">{{ t("polling.max") }}</span>
         <span class="tile-value tabular">{{ fmt(rates[rates.length - 1]) }} Hz</span>
@@ -91,7 +103,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
+import { usePollingMeter } from "@/core/pollingMeter.js";
 import { ALL_POLLING_RATES } from "@/core/device/contract.js";
 import { RATE_GLOWS, RATE_STOPS } from "@/core/palette.js";
 import { fmt, t, tm } from "@/i18n/index.js";
@@ -105,6 +118,10 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:modelValue"]);
 const group = ref(null);
+
+// Mesure réelle : on repart de zéro à chaque changement de réglage.
+const { hz: measured, peak, onPointerMove, reset } = usePollingMeter();
+watch(() => props.modelValue, reset);
 
 const index = computed(() => props.rates.indexOf(props.modelValue));
 /** Position sur l'échelle complète 125 → 8 000 Hz (pour la couleur). */
@@ -350,7 +367,7 @@ async function onKey(e) {
 
 .bottom {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
 }
 .tile {
@@ -365,6 +382,38 @@ async function onKey(e) {
 .tile-value {
   font-size: 22px;
   font-weight: 700;
+}
+.meter-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.meter-sub.warn {
+  color: #ffc896;
+}
+.tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.live-dot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4cd98a;
+  box-shadow: 0 0 8px #4cd98a;
+  animation: blink 1s ease-in-out infinite;
+}
+.meter.live .live-dot {
+  display: inline-block;
+}
+.meter.live {
+  border-color: rgba(76, 217, 138, 0.35);
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
 }
 .drain {
   display: flex;

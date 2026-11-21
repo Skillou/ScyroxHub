@@ -17,6 +17,16 @@
             <span class="status-pill"><span class="spinner" aria-hidden="true" /> {{ device.info.name }}</span>
           </section>
 
+          <section v-else-if="crash" class="asleep card" role="alert">
+            <h1 class="asleep-title">{{ t("errors.crashTitle") }}</h1>
+            <p class="asleep-body">{{ t("errors.crashBody") }}</p>
+            <p class="crash-detail">{{ crash }}</p>
+            <div class="crash-actions">
+              <UiButton variant="secondary" @click="crash = null">{{ t("errors.retry") }}</UiButton>
+              <UiButton @click="reload">{{ t("errors.reload") }}</UiButton>
+            </div>
+          </section>
+
           <RouterView v-else v-slot="{ Component }">
             <Transition name="section" mode="out-in">
               <component :is="Component" :key="route.name" />
@@ -29,12 +39,13 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onErrorCaptured, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { MoonStar } from "lucide-vue-next";
 import AppTopBar from "./shell/AppTopBar.vue";
 import AppSidebar from "./shell/AppSidebar.vue";
 import DeviceVisual from "@/ui/DeviceVisual.vue";
+import UiButton from "@/ui/UiButton.vue";
 import { device, disconnect } from "@/core/device/store.js";
 import { sections } from "@/router/sections.js";
 import { t } from "@/i18n/index.js";
@@ -54,6 +65,19 @@ watch(
   },
   { immediate: true }
 );
+
+// Une erreur dans un écran affiche un message au lieu d'une page vide.
+const crash = ref(null);
+onErrorCaptured((err) => {
+  console.error("[écran]", err);
+  crash.value = err?.message || String(err);
+  return false;
+});
+watch(
+  () => route.name,
+  () => (crash.value = null)
+);
+const reload = () => location.reload();
 
 function focusMain() {
   main.value?.focus();
@@ -154,6 +178,21 @@ async function switchDevice() {
   max-width: 460px;
   color: var(--text-2);
   font-size: 15px;
+}
+.crash-detail {
+  max-width: 520px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--fill);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.crash-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
 }
 .asleep .status-pill {
   margin-top: 8px;

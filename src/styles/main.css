@@ -212,6 +212,10 @@ img,
 svg {
   display: block;
 }
+/* Les ancres (#energy, #clicks…) ne passent pas sous la barre du haut collante. */
+section[id] {
+  scroll-margin-top: 96px;
+}
 #app {
   position: relative;
   isolation: isolate;

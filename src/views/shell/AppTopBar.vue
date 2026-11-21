@@ -11,12 +11,18 @@
 
     <span class="spacer" />
 
-    <Transition name="fade">
-      <span v-if="device.saving" class="saving" role="status">
-        <span class="spinner" aria-hidden="true" />
-        <span class="saving-text">{{ t("common.saving") }}</span>
-      </span>
-    </Transition>
+    <span class="saving" role="status" aria-live="polite">
+      <Transition name="fade" mode="out-in">
+        <span v-if="device.saving" key="busy" class="saving-in">
+          <span class="spinner" aria-hidden="true" />
+          <span class="saving-text">{{ t("common.saving") }}</span>
+        </span>
+        <span v-else-if="justSaved" key="done" class="saving-in done">
+          <CircleCheck :size="15" :stroke-width="2.4" aria-hidden="true" />
+          <span class="saving-text">{{ t("common.saved") }}</span>
+        </span>
+      </Transition>
+    </span>
 
     <component
       :is="alert.to ? RouterLink : 'span'"
@@ -44,9 +50,9 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { BatteryLow, Globe, Monitor, Moon, MoonStar, Settings, Sparkles, Sun, Timer } from "lucide-vue-next";
+import { BatteryLow, CircleCheck, Globe, Monitor, Moon, MoonStar, Settings, Sparkles, Sun, Timer } from "lucide-vue-next";
 import Logo from "@/ui/Logo.vue";
 import UiMenu from "@/ui/UiMenu.vue";
 import { device } from "@/core/device/store.js";
@@ -56,6 +62,20 @@ import { LOCALES, locale, setLocale, t } from "@/i18n/index.js";
 defineProps({ compactLogo: Boolean });
 
 const connected = computed(() => device.phase === "ready");
+
+// « Enregistré » s'affiche brièvement quand la dernière écriture a réussi.
+const justSaved = ref(false);
+let savedTimer = 0;
+watch(
+  () => device.saving,
+  (n, before) => {
+    if (n || !before || Date.now() - device.savedAt > 800) return;
+    justSaved.value = true;
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => (justSaved.value = false), 1600);
+  }
+);
+onBeforeUnmount(() => clearTimeout(savedTimer));
 const homeLink = computed(() => (connected.value ? { name: "overview" } : { name: "welcome" }));
 
 const dotClass = computed(() => {
@@ -127,6 +147,15 @@ const alert = computed(() => {
 }
 .spacer {
   flex: 1 1 auto;
+}
+.saving-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.saving-in.done {
+  color: var(--success);
+  font-weight: 500;
 }
 .saving {
   display: inline-flex;

@@ -118,6 +118,10 @@ export default {
     drainBattery: "Battery consumption",
     drainCpu: "CPU load",
     drain: ["Very low", "Very low", "Low", "Moderate", "High", "Very high", "Maximum"],
+    measure: "Live measurement",
+    measureHint: "Move your mouse quickly over this card",
+    peak: "Best reading: {n} Hz",
+    measureLow: "Lower than the setting: try another USB port, or your browser limits the measurement.",
     max: "Your receiver's maximum",
     tip: "Above 1,000 Hz, plug the receiver into a USB port wired directly to the motherboard.",
   },
@@ -180,6 +184,17 @@ export default {
   clicks: {
     debounce: "Debounce",
     debounceHint: "Prevents accidental double clicks. The lower the value, the faster the click.",
+  },
+  clickTest: {
+    title: "Test your clicks",
+    hint: "Click the area several times, normally then double-clicking. Works with every button.",
+    pad: "Click here",
+    clicks: "Clicks",
+    fastest: "Fastest",
+    suspect: "Suspected bounces",
+    warn: "Some clicks came less than {ms} ms apart: they are likely bounces. Raise debounce by one step.",
+    ok: "No bounce detected: your debounce is well set.",
+    reset: "Start over",
   },
   device: {
     firmware: "Mouse firmware",
@@ -306,6 +321,10 @@ export default {
   },
 
   errors: {
+    crashTitle: "This screen ran into a problem",
+    crashBody: "Your settings are untouched. Try again, or reload the page if the problem persists.",
+    retry: "Try again",
+    reload: "Reload page",
     noWebHid: "WebHID isn't available in this browser.",
     noDriver: "No driver supports “{name}” ({id}) yet.",
     offline: "The mouse is asleep: move it and try again.",

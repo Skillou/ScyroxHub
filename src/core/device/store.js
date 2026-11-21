@@ -19,6 +19,8 @@ export const device = reactive({
   config: null,
   status: { online: false, battery: null },
   saving: 0,
+  /** Instant de la dernière écriture réussie (pour le retour « Enregistré »). */
+  savedAt: 0,
 });
 
 export const isConnected = computed(() => device.phase === "ready");
@@ -46,6 +48,7 @@ function reset() {
     config: null,
     status: { online: false, battery: null },
     saving: 0,
+    savedAt: 0,
   });
 }
 
@@ -142,6 +145,7 @@ export async function setSetting(path, value, { quiet = false } = {}) {
   device.saving++;
   try {
     await s.apply(path, clone(value));
+    device.savedAt = Date.now();
     return true;
   } catch (err) {
     console.error(`[device] échec ${path}`, err);
@@ -159,6 +163,7 @@ export async function runAction(name, ...args) {
   try {
     await session.action(name, ...args);
     applySnapshot(session.snapshot());
+    device.savedAt = Date.now();
     return true;
   } catch (err) {
     console.error(`[device] action ${name}`, err);

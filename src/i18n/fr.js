@@ -118,6 +118,10 @@ export default {
     drainBattery: "Consommation de la batterie",
     drainCpu: "Charge sur le processeur",
     drain: ["Très faible", "Très faible", "Faible", "Modérée", "Élevée", "Très élevée", "Maximale"],
+    measure: "Mesure en direct",
+    measureHint: "Bouge vite ta souris sur cette carte",
+    peak: "Meilleure mesure : {n} Hz",
+    measureLow: "Plus bas que le réglage : essaie un autre port USB, ou ton navigateur limite la mesure.",
     max: "Maximum de ton récepteur",
     tip: "Au-delà de 1 000 Hz, branche le récepteur sur un port USB relié directement à la carte mère.",
   },
@@ -180,6 +184,17 @@ export default {
   clicks: {
     debounce: "Anti-rebond",
     debounceHint: "Évite les doubles clics involontaires. Plus la valeur est basse, plus le clic est rapide.",
+  },
+  clickTest: {
+    title: "Tester les clics",
+    hint: "Clique plusieurs fois dans la zone, normalement puis en double-clic. Fonctionne avec tous les boutons.",
+    pad: "Clique ici",
+    clicks: "Clics",
+    fastest: "Plus rapide",
+    suspect: "Rebonds suspects",
+    warn: "Des clics sont arrivés à moins de {ms} ms d'intervalle : ce sont sûrement des rebonds. Augmente l'anti-rebond d'un cran.",
+    ok: "Aucun rebond détecté : ton anti-rebond est bien réglé.",
+    reset: "Recommencer",
   },
   device: {
     firmware: "Firmware souris",
@@ -306,6 +321,10 @@ export default {
   },
 
   errors: {
+    crashTitle: "Cet écran a rencontré un problème",
+    crashBody: "Tes réglages ne sont pas touchés. Réessaie, ou recharge la page si le problème persiste.",
+    retry: "Réessayer",
+    reload: "Recharger la page",
     noWebHid: "WebHID n'est pas disponible dans ce navigateur.",
     noDriver: "Aucun pilote ne prend en charge « {name} » ({id}) pour le moment.",
     offline: "La souris est en veille : bouge-la puis réessaie.",

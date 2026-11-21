@@ -92,6 +92,13 @@
             @update:model-value="(v) => setSetting('debounce', v)"
           />
         </div>
+        <div class="list-block">
+          <div>
+            <span class="row-label">{{ t("clickTest.title") }}</span>
+            <span class="row-hint">{{ t("clickTest.hint") }}</span>
+          </div>
+          <ClickTester />
+        </div>
       </div>
     </section>
 
@@ -178,6 +185,7 @@ import UiSegmented from "@/ui/UiSegmented.vue";
 import UiButton from "@/ui/UiButton.vue";
 import UiSheet from "@/ui/UiSheet.vue";
 import BatteryRing from "@/ui/BatteryRing.vue";
+import ClickTester from "./settings/ClickTester.vue";
 import { device, disconnect, runAction, setSetting } from "@/core/device/store.js";
 import { FINISHES, finish, setFinish } from "@/core/finish.js";
 import { applyTheme, theme } from "@/core/theme.js";
