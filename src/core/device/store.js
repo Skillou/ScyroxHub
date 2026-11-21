@@ -71,7 +71,8 @@ async function attach(driver, hid) {
       session = null;
       hidDevice = null;
       device.phase = "error";
-      device.error = err?.message || String(err);
+      // Ouverture refusée : souvent un autre logiciel (pilote officiel) tient déjà la souris.
+      device.error = err?.name === "NotAllowedError" || err?.name === "InvalidStateError" ? t("errors.denied") : err?.message || String(err);
     }
     return false;
   }
@@ -131,19 +132,21 @@ export async function disconnect() {
 /**
  * Modifie un réglage : mise à jour optimiste de l'UI, écriture sur la souris,
  * retour arrière si l'écriture échoue.
+ * `quiet` : pas de toast d'erreur (l'appelant s'en charge, ex. écriture groupée).
  */
-export async function setSetting(path, value) {
+export async function setSetting(path, value, { quiet = false } = {}) {
   if (!session || !device.config) return false;
+  const s = session;
   const previous = clone(getPath(device.config, path));
   setPath(device.config, path, clone(value));
   device.saving++;
   try {
-    await session.apply(path, clone(value));
+    await s.apply(path, clone(value));
     return true;
   } catch (err) {
     console.error(`[device] échec ${path}`, err);
-    if (device.config) setPath(device.config, path, previous);
-    toast(err?.offline ? t("errors.offline") : t("errors.write"), { type: "error" });
+    if (device.config && session === s) setPath(device.config, path, previous);
+    if (!quiet) toast(err?.offline ? t("errors.offline") : t("errors.write"), { type: "error" });
     return false;
   } finally {
     device.saving--;
