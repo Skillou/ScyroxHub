@@ -1,0 +1,1185 @@
+{
+  "_source": "Images récupérées depuis hub.atk.pro (ATK HUB 3.2.33) et www.scyrox.net (cfg.json) le 2026-11-23. Propriété de leurs fabricants respectifs.",
+  "atk": {
+    "generic": "/devices/atk/generic-mouse.webp",
+    "models": {
+      "a9": [
+        {
+          "color": "a9-x-black",
+          "src": "/devices/atk/a9/a9-x-black.webp"
+        },
+        {
+          "color": "black",
+          "src": "/devices/atk/a9/black.webp"
+        }
+      ],
+      "duck-bill": [
+        {
+          "color": "purple",
+          "src": "/devices/atk/duck-bill/purple.webp"
+        }
+      ],
+      "f1": [
+        {
+          "color": "black-ultimate",
+          "src": "/devices/atk/f1/black-ultimate.webp"
+        },
+        {
+          "color": "black",
+          "src": "/devices/atk/f1/black.webp"
+        },
+        {
+          "color": "lev",
+          "src": "/devices/atk/f1/lev.webp"
+        },
+        {
+          "color": "white-ultimate",
+          "src": "/devices/atk/f1/white-ultimate.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/f1/white.webp"
+        }
+      ],
+      "f1-moba": [
+        {
+          "color": "black",
+          "src": "/devices/atk/f1-moba/black.webp"
+        },
+        {
+          "color": "dan-zi",
+          "src": "/devices/atk/f1-moba/dan-zi.webp"
+        },
+        {
+          "color": "lemon-yellow",
+          "src": "/devices/atk/f1-moba/lemon-yellow.webp"
+        },
+        {
+          "color": "orange",
+          "src": "/devices/atk/f1-moba/orange.webp"
+        },
+        {
+          "color": "pink",
+          "src": "/devices/atk/f1-moba/pink.webp"
+        },
+        {
+          "color": "purple",
+          "src": "/devices/atk/f1-moba/purple.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/f1-moba/white.webp"
+        }
+      ],
+      "f1-pro-max": [
+        {
+          "color": "black",
+          "src": "/devices/atk/f1-pro-max/black.webp"
+        },
+        {
+          "color": "jolyne-cujoh",
+          "src": "/devices/atk/f1-pro-max/jolyne-cujoh.webp"
+        },
+        {
+          "color": "jotaro-kujo",
+          "src": "/devices/atk/f1-pro-max/jotaro-kujo.webp"
+        },
+        {
+          "color": "ranni",
+          "src": "/devices/atk/f1-pro-max/ranni.webp"
+        },
+        {
+          "color": "tarnished",
+          "src": "/devices/atk/f1-pro-max/tarnished.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/f1-pro-max/white.webp"
+        }
+      ],
+      "fierce-x": [
+        {
+          "color": "black",
+          "src": "/devices/atk/fierce-x/black.webp"
+        },
+        {
+          "color": "gray",
+          "src": "/devices/atk/fierce-x/gray.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/fierce-x/white.webp"
+        }
+      ],
+      "ghost-ultimate": [
+        {
+          "color": "red",
+          "src": "/devices/atk/ghost-ultimate/red.png"
+        }
+      ],
+      "mad-r": [
+        {
+          "color": "black-major",
+          "src": "/devices/atk/mad-r/black-major.webp"
+        },
+        {
+          "color": "black",
+          "src": "/devices/atk/mad-r/black.webp"
+        },
+        {
+          "color": "white-major",
+          "src": "/devices/atk/mad-r/white-major.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/mad-r/white.webp"
+        }
+      ],
+      "r1": [
+        {
+          "color": "black",
+          "src": "/devices/atk/r1/black.webp"
+        }
+      ],
+      "u2": [
+        {
+          "color": "black",
+          "src": "/devices/atk/u2/black.webp"
+        }
+      ],
+      "v1": [
+        {
+          "color": "black",
+          "src": "/devices/atk/v1/black.webp"
+        },
+        {
+          "color": "orange",
+          "src": "/devices/atk/v1/orange.webp"
+        },
+        {
+          "color": "white",
+          "src": "/devices/atk/v1/white.webp"
+        }
+      ],
+      "x1": [
+        {
+          "color": "black",
+          "src": "/devices/atk/x1/black.webp"
+        },
+        {
+          "color": "sky-x1-v2-black",
+          "src": "/devices/atk/x1/sky-x1-v2-black.webp"
+        }
+      ],
+      "z1": [
+        {
+          "color": "black",
+          "src": "/devices/atk/z1/black.webp"
+        },
+        {
+          "color": "sky-z1-v2-black",
+          "src": "/devices/atk/z1/sky-z1-v2-black.webp"
+        }
+      ]
+    }
+  },
+  "scyrox": {
+    "schemaSize": [
+      800,
+      500
+    ],
+    "cardSize": [
+      284,
+      360
+    ],
+    "models": [
+      {
+        "id": "3E01",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E01.png",
+        "card": "/devices/scyrox/cartes/3E01.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              202,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              262,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              272,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E01.png"
+      },
+      {
+        "id": "3E0A",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E0A.png",
+        "card": "/devices/scyrox/cartes/3E0A.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              202,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              262,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              272,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0A.png"
+      },
+      {
+        "id": "3E0B",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E0B.png",
+        "card": "/devices/scyrox/cartes/3E0B.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              202,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              262,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              272,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0B.png"
+      },
+      {
+        "id": "3E02",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E02.png",
+        "card": "/devices/scyrox/cartes/3E02.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              42,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              80,
+              290
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              115,
+              228
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              172,
+              120
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              244,
+              120
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              255,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E02.png"
+      },
+      {
+        "id": "3E0C",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E0C.png",
+        "card": "/devices/scyrox/cartes/3E0C.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              42,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              80,
+              290
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              115,
+              228
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              172,
+              120
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              244,
+              120
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              255,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0C.png"
+      },
+      {
+        "id": "3E0D",
+        "sensor": "3950",
+        "maxDpi": 30000,
+        "schema": "/devices/scyrox/schema/3E0D.png",
+        "card": "/devices/scyrox/cartes/3E0D.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              42,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              80,
+              290
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              115,
+              228
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              172,
+              120
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              244,
+              120
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              255,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0D.png"
+      },
+      {
+        "id": "3E05",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E05.png",
+        "card": "/devices/scyrox/cartes/3E05.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              178,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              250,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              272,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E05.png"
+      },
+      {
+        "id": "3E06",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E06.png",
+        "card": "/devices/scyrox/cartes/3E06.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              82,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              82,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              82,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              82,
+              178,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              82,
+              250,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              502,
+              272,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E06.png"
+      },
+      {
+        "id": "3E07",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E07.png",
+        "card": "/devices/scyrox/cartes/3E07.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              538,
+              190,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E07.png"
+      },
+      {
+        "id": "3E08",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E08.png",
+        "card": "/devices/scyrox/cartes/3E08.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              538,
+              190,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E08.png"
+      },
+      {
+        "id": "3E09",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E09.png",
+        "card": "/devices/scyrox/cartes/3E09.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              538,
+              190,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E09.png"
+      },
+      {
+        "id": "3E0E",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E0E.png",
+        "card": "/devices/scyrox/cartes/3E0E.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0E.png"
+      },
+      {
+        "id": "3E0F",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E0F.png",
+        "card": "/devices/scyrox/cartes/3E0F.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E0F.png"
+      },
+      {
+        "id": "3E10",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E10.png",
+        "card": null,
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E10.png"
+      },
+      {
+        "id": "3E11",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E11.png",
+        "card": "/devices/scyrox/cartes/3E11.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E11.png"
+      },
+      {
+        "id": "3E12",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E12.png",
+        "card": "/devices/scyrox/cartes/3E12.png",
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E12.png"
+      },
+      {
+        "id": "3E13",
+        "sensor": "3955",
+        "maxDpi": 50000,
+        "schema": "/devices/scyrox/schema/3E13.png",
+        "card": null,
+        "buttons": [
+          {
+            "index": 0,
+            "loc": [
+              100,
+              68,
+              152
+            ]
+          },
+          {
+            "index": 1,
+            "loc": [
+              100,
+              97,
+              256
+            ]
+          },
+          {
+            "index": 2,
+            "loc": [
+              100,
+              131,
+              190
+            ]
+          },
+          {
+            "index": 4,
+            "loc": [
+              100,
+              180,
+              114
+            ]
+          },
+          {
+            "index": 3,
+            "loc": [
+              100,
+              235,
+              114
+            ]
+          },
+          {
+            "index": 5,
+            "loc": [
+              516,
+              266,
+              178
+            ]
+          }
+        ],
+        "top": "/devices/scyrox/top/3E13.png"
+      }
+    ],
+    "topNote": "Vue de dessus détourée automatiquement depuis le schéma (dessus + dessous)."
+  }
+}
