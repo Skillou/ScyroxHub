@@ -1,4 +1,5 @@
 import { createCompxDriver } from "../compx/driver.js";
+import { ATK_MODELS, COLOR_LABELS } from "../catalog.js";
 
 /**
  * Souris ATK (Ghost, X1, F1, Y9…) — même protocole que Compx avec quelques
@@ -12,6 +13,7 @@ export default createCompxDriver({
   id: "atk",
   brand: "ATK",
   description: "Ghost · X1 · F1 · Y9 et autres",
+  updateUrl: "https://hub.atk.pro/",
   vendorIds: [0x373b, 0x3710],
   usagePage: 0xff02, // interface « vendeur » qui accepte les commandes
   score: 15,
@@ -49,9 +51,9 @@ export default createCompxDriver({
   factoryReset: false,
 
   /**
-   * Modèles connus : nom, visuel et boutons propres à chaque souris.
-   * `image.hotspots` : position du bouton sur l'image (en % de sa largeur / hauteur),
-   * `side` : côté de la bulle, `cardY` : hauteur de la bulle si elle doit être décalée.
+   * Modèles connus : nom, photo (coloris) et boutons propres à chaque souris.
+   * `image.hotspots` : position du bouton sur la photo (en % de sa largeur / hauteur).
+   * Le modèle est reconnu par le nom USB, ou choisi dans Réglages › Appareil.
    */
   variants: [
     {
@@ -68,18 +70,17 @@ export default createCompxDriver({
         { role: "dpi", label: "buttons.slot.dpi", index: 5 },
       ],
       image: {
-        src: "/devices/atk-ghost-ultimate.png",
-        width: 236,
-        height: 466,
         hotspots: {
-          left: { x: 23, y: 16, side: "left", cardY: 12 },
-          forward: { x: 3, y: 37, side: "left" },
-          back: { x: 3, y: 54, side: "left" },
-          right: { x: 76, y: 16, side: "right", cardY: 5 },
-          middle: { x: 49, y: 19, side: "right", cardY: 27 },
-          dpi: { x: 73, y: 61, side: "right" },
+          left: { x: 23, y: 16 },
+          forward: { x: 3, y: 37 },
+          back: { x: 3, y: 54 },
+          right: { x: 76, y: 16 },
+          middle: { x: 49, y: 19 },
+          dpi: { x: 73, y: 61 },
         },
+        colors: [{ id: "red", label: COLOR_LABELS.red, src: "/devices/atk/ghost-ultimate/red.png" }],
       },
     },
+    ...ATK_MODELS,
   ],
 });

@@ -6,12 +6,14 @@
     </Transition>
   </RouterView>
   <ToastHost />
+  <FirmwareUpdateDialog />
 </template>
 
 <script setup>
 import { onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ToastHost from "@/ui/ToastHost.vue";
+import FirmwareUpdateDialog from "@/views/firmware/FirmwareUpdateDialog.vue";
 import { autoReconnect, device, startDemo } from "@/core/device/store.js";
 import { locale, t } from "@/i18n/index.js";
 

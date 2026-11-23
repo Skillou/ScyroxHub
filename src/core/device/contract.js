@@ -51,6 +51,9 @@
  * @property {{ slots: ButtonSlot[], actions: string[], media: number[], maxKeys: number }} [buttons]
  * @property {boolean} [battery]
  * @property {boolean} [factoryReset]
+ * @property {{ mode: "external", url: string, site: string } | { mode: "simulated" }} [firmwareUpdate]
+ *   "external" : l'app libère la souris et guide l'utilisateur dans l'outil officiel.
+ *   "simulated" : mise à jour simulée par la session via action("firmwareUpdate", onProgress).
  *
  * @typedef {{ role: string, label: LabelLike }} ButtonSlot
  *   role ∈ left | right | middle | back | forward | dpi | extra — sert au dessin de la souris

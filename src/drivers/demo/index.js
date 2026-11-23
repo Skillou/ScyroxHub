@@ -6,9 +6,11 @@ import {
 } from "@/core/device/contract.js";
 import { clone, createEmitter, setPath, sleep } from "@/core/utils/index.js";
 import atk from "../atk/index.js";
+import scyrox from "../scyrox/index.js";
+import { thumbOf } from "../catalog.js";
 
 /** La démo peut emprunter l'apparence d'un vrai modèle (Général → Modèle). */
-const LOOKS = atk.variants;
+const LOOKS = [...atk.variants, ...scyrox.variants];
 
 /**
  * Pilote virtuel : permet d'explorer et de développer l'interface sans souris.
@@ -46,7 +48,7 @@ class DemoSession {
       firmware: { device: "1.24", dongle: "1.08" },
       virtual: true,
       variant: "",
-      variants: LOOKS.map((v) => ({ id: v.id, name: v.name })),
+      variants: LOOKS.map((v) => ({ id: v.id, name: v.name, thumb: thumbOf(v) })),
       image: null,
     };
     this.capabilities = {
@@ -69,6 +71,7 @@ class DemoSession {
       },
       battery: true,
       factoryReset: true,
+      firmwareUpdate: { mode: "simulated" },
     };
     this.status = { online: true, battery: { level: 82, charging: false } };
   }
@@ -108,6 +111,25 @@ class DemoSession {
       Object.assign(this.info, { variant: look?.id ?? "", name: look?.name ?? "Studio Mouse Pro", image: look?.image ?? null });
       this.capabilities.buttons.slots = slots;
       for (const cfg of this.profiles) cfg.buttons = slots.map((s) => ({ id: s.role === "dpi" ? "dpiCycle" : s.role }));
+      return;
+    }
+    if (name === "firmwareUpdate") {
+      // Simulation fidèle des phases d'une vraie mise à jour (aucune écriture réelle).
+      const progress = typeof arg === "function" ? arg : () => {};
+      progress({ phase: "prepare", value: 0 });
+      await sleep(900);
+      progress({ phase: "enter", value: 0 });
+      await sleep(1200);
+      for (let v = 0; v <= 100; v += 2) {
+        progress({ phase: "write", value: v });
+        await sleep(70);
+      }
+      progress({ phase: "verify", value: 100 });
+      await sleep(900);
+      progress({ phase: "reboot", value: 100 });
+      await sleep(1100);
+      const [major, minor] = this.info.firmware.device.split(".").map(Number);
+      this.info.firmware.device = `${major}.${String(minor + 1).padStart(2, "0")}`;
       return;
     }
     await sleep(400);

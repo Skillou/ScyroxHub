@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="sheet">
-      <div v-if="open" class="backdrop" @click.self="emit('close')">
+      <div v-if="open" class="backdrop" @click.self="closable && emit('close')">
         <div
           ref="panel"
           class="sheet"
@@ -14,7 +14,7 @@
         >
           <header class="head">
             <h2 :id="titleId" class="title">{{ title }}</h2>
-            <button type="button" class="close" :aria-label="t('common.close')" @click="emit('close')">
+            <button v-if="closable" type="button" class="close" :aria-label="t('common.close')" @click="emit('close')">
               <X :size="15" :stroke-width="2.6" />
             </button>
           </header>
@@ -35,7 +35,13 @@ import { nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { X } from "lucide-vue-next";
 import { t } from "@/i18n/index.js";
 
-const props = defineProps({ open: Boolean, title: String, width: { type: String, default: "440px" } });
+const props = defineProps({
+  open: Boolean,
+  title: String,
+  width: { type: String, default: "440px" },
+  /** false : pas de croix, Échap et clic extérieur ignorés (opération en cours). */
+  closable: { type: Boolean, default: true },
+});
 const emit = defineEmits(["close"]);
 const panel = ref(null);
 const titleId = `sheet-${useId()}`;
@@ -62,7 +68,7 @@ onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
 function onKeydown(e) {
   if (e.key === "Escape") {
     e.stopPropagation();
-    emit("close");
+    if (props.closable) emit("close");
     return;
   }
   if (e.key !== "Tab" || !panel.value) return;

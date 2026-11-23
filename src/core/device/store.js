@@ -23,6 +23,12 @@ export const device = reactive({
   savedAt: 0,
 });
 
+/**
+ * Reconnexion automatique quand une souris réapparaît. Suspendue pendant une
+ * mise à jour par l'outil officiel pour ne pas lui disputer la souris.
+ */
+export const hidPolicy = { autoReconnect: true };
+
 export const isConnected = computed(() => device.phase === "ready");
 export const isAwake = computed(() => device.phase === "ready" && !!device.config);
 
@@ -182,6 +188,6 @@ if (isWebHidSupported) {
     }
   });
   navigator.hid.addEventListener("connect", (event) => {
-    if (!session && findDriver(event.device)) autoReconnect();
+    if (hidPolicy.autoReconnect && !session && findDriver(event.device)) autoReconnect();
   });
 }

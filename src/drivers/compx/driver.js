@@ -8,6 +8,7 @@ import {
 } from "@/core/device/contract.js";
 import { clamp, clone, createEmitter, setPath } from "@/core/utils/index.js";
 import { CMD, CompxProtocol, ProtocolError, withCrc } from "./protocol.js";
+import { thumbOf } from "../catalog.js";
 
 /**
  * Pilote générique pour le protocole Compx, partagé par plusieurs marques
@@ -188,7 +189,7 @@ class CompxSession {
       vendorId: hid.vendorId,
       productId: hid.productId,
       productName: hid.productName || null,
-      variants: base.variants?.map((v) => ({ id: v.id, name: v.name })) ?? [],
+      variants: base.variants?.map((v) => ({ id: v.id, name: v.name, thumb: thumbOf(v) })) ?? [],
     };
     this.config = null;
     this.status = { online: false, battery: null };
@@ -251,6 +252,8 @@ class CompxSession {
       },
       battery: wireless,
       factoryReset: m.factoryReset !== false,
+      // Mise à jour : faite par l'outil officiel de la marque (protocole de flash non reproduit).
+      firmwareUpdate: m.updateUrl ? { mode: "external", url: m.updateUrl, site: m.updateSite ?? new URL(m.updateUrl).host } : null,
     };
   }
 

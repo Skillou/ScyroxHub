@@ -18,6 +18,25 @@ npm run dev          # http://localhost:5173
 - `http://localhost:5173/?demo` lance directement la souris virtuelle (pas besoin de matériel).
 - WebHID nécessite Chrome, Edge ou Opera sur ordinateur, en `https` ou `localhost`.
 
+## Modèles et photos
+
+`src/drivers/catalog.js` décrit les modèles reconnus (ATK, VXE, Scyrox) : photos vue de dessus
+par coloris (`public/devices/`), position des boutons sur la photo. Le modèle est détecté par le
+nom USB ou choisi dans **Réglages › Appareil**. Les images appartiennent à leurs fabricants.
+
+## Mise à jour du firmware
+
+Assistant en 3 étapes (Préparer · Mettre à jour · Vérifier). Pour les vraies souris, le flash est
+confié à l'outil officiel de la marque (hub.atk.pro, scyrox.net) : SkiuMouse libère la souris,
+suit ses redémarrages puis compare les versions avant / après. Le protocole de flash n'est pas
+reproduit volontairement, pour ne pas risquer de bloquer une souris. En démo, la mise à jour est simulée.
+
+## Tests
+
+```sh
+npm test
+```
+
 ## Architecture
 
 L'interface est **indépendante de la marque**. Chaque souris est gérée par un *pilote*

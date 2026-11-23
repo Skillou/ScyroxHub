@@ -7,6 +7,7 @@
         :src="photo.src"
         :alt="alt ?? ''"
         draggable="false"
+        @load="onLoad"
         @error="failed = true"
       />
       <MouseIllustration v-else :roles="roles" :shell="finish.shell" :side="finish.side" :led-color="ledColor" :label="alt" />
@@ -44,7 +45,7 @@
 import { computed, ref, watch } from "vue";
 import MouseIllustration, { MOUSE_HOTSPOTS } from "./MouseIllustration.vue";
 import { device } from "@/core/device/store.js";
-import { finish } from "@/core/finish.js";
+import { finish, photo as currentPhoto } from "@/core/finish.js";
 
 const props = defineProps({
   /** [{ role, label, value }] */
@@ -56,14 +57,26 @@ const props = defineProps({
 const emit = defineEmits(["select"]);
 
 const failed = ref(false);
-const photo = computed(() => (failed.value ? null : device.info?.image ?? null));
+const photo = computed(() => (failed.value ? null : currentPhoto.value));
+const natural = ref(null);
 watch(
-  () => device.info?.image?.src,
-  () => (failed.value = false)
+  () => currentPhoto.value?.src,
+  () => {
+    failed.value = false;
+    natural.value = null;
+  }
 );
+function onLoad(e) {
+  natural.value = { w: e.target.naturalWidth, h: e.target.naturalHeight };
+}
 
 const roles = computed(() => props.items.map((i) => i.role));
-const ratio = computed(() => (photo.value ? `${photo.value.width} / ${photo.value.height}` : "200 / 300"));
+const ratio = computed(() => {
+  if (!photo.value) return "200 / 300";
+  const w = natural.value?.w ?? photo.value.width;
+  const h = natural.value?.h ?? photo.value.height;
+  return w && h ? `${w} / ${h}` : "4 / 7";
+});
 
 /** Coordonnées en % : hotspots de la photo, sinon de l'illustration. */
 const points = computed(() =>

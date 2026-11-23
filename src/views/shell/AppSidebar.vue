@@ -45,7 +45,7 @@
 import { computed, ref, watch } from "vue";
 import { ArrowLeftRight, Mouse as MouseIcon } from "lucide-vue-next";
 import { device, setSetting } from "@/core/device/store.js";
-import { finish } from "@/core/finish.js";
+import { finish, photo } from "@/core/finish.js";
 import { t } from "@/i18n/index.js";
 
 defineProps({ items: { type: Array, required: true } });
@@ -55,7 +55,7 @@ const caps = computed(() => device.capabilities ?? {});
 const profileCount = computed(() => caps.value.profiles?.count ?? 0);
 
 const thumbFailed = ref(false);
-const thumb = computed(() => (thumbFailed.value ? null : device.info?.image?.src ?? null));
+const thumb = computed(() => (thumbFailed.value ? null : photo.value?.src ?? null));
 watch(thumb, () => (thumbFailed.value = false));
 const iconColor = computed(() => (finish.value.id === "white" ? "var(--text-2)" : finish.value.shell));
 

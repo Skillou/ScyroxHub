@@ -108,24 +108,12 @@
       <div class="card">
         <div v-if="firmwareText" class="list-row">
           <span>{{ info.wired || !info.firmware?.dongle ? t("device.firmware") : `${t("device.firmware")} · ${t("device.firmwareDongle")}` }}</span>
-          <span class="row-value tabular">{{ firmwareText }}</span>
+          <span class="fw-right">
+            <span class="row-value tabular">{{ firmwareText }}</span>
+            <UiButton v-if="caps.firmwareUpdate" size="sm" variant="secondary" @click="openFirmwareUpdate">{{ t("fw.update") }}</UiButton>
+          </span>
         </div>
-        <div v-if="info.variants?.length" class="list-row">
-          <div class="row-text">
-            <label for="model" class="row-label">{{ t("device.model") }}</label>
-            <span class="row-hint">{{ t("device.modelHint") }}</span>
-          </div>
-          <select id="model" class="select" :value="info.variant ?? ''" :disabled="!!device.saving" @change="runAction('setVariant', $event.target.value)">
-            <option value="">{{ t("device.modelGeneric", { brand: info.brand }) }}</option>
-            <option v-for="v in info.variants" :key="v.id" :value="v.id">{{ v.name }}</option>
-          </select>
-        </div>
-        <div v-if="!info.image" class="list-row">
-          <label for="finish" class="row-label">{{ t("device.finish") }}</label>
-          <select id="finish" class="select" :value="finish.id" @change="setFinish($event.target.value)">
-            <option v-for="f in FINISHES" :key="f.id" :value="f.id">{{ t(f.label) }}</option>
-          </select>
-        </div>
+        <DeviceLook />
         <div class="list-row">
           <span>{{ t("device.connection") }}</span>
           <span class="row-value">{{ connection }}</span>
@@ -186,8 +174,9 @@ import UiButton from "@/ui/UiButton.vue";
 import UiSheet from "@/ui/UiSheet.vue";
 import BatteryRing from "@/ui/BatteryRing.vue";
 import ClickTester from "./settings/ClickTester.vue";
+import DeviceLook from "./settings/DeviceLook.vue";
 import { device, disconnect, runAction, setSetting } from "@/core/device/store.js";
-import { FINISHES, finish, setFinish } from "@/core/finish.js";
+import { openFirmwareUpdate } from "@/core/firmwareFlow.js";
 import { applyTheme, theme } from "@/core/theme.js";
 import { toast } from "@/core/toast.js";
 import { LOCALES, locale, setLocale, t, tl } from "@/i18n/index.js";
@@ -258,6 +247,11 @@ async function leave() {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
+}
+.fw-right {
+  display: inline-flex;
+  align-items: center;
   gap: 12px;
 }
 .battery {

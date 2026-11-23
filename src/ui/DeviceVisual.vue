@@ -3,8 +3,6 @@
     v-if="photo"
     class="photo"
     :src="photo.src"
-    :width="photo.width"
-    :height="photo.height"
     :alt="label ?? ''"
     draggable="false"
     @error="failed = true"
@@ -16,7 +14,7 @@
 import { computed, ref, watch } from "vue";
 import MouseIllustration from "./MouseIllustration.vue";
 import { device } from "@/core/device/store.js";
-import { finish } from "@/core/finish.js";
+import { finish, photo as currentPhoto } from "@/core/finish.js";
 
 /** Photo du modèle si le pilote en fournit une, sinon illustration à la finition choisie. */
 const props = defineProps({
@@ -27,9 +25,9 @@ const props = defineProps({
 });
 
 const failed = ref(false);
-const photo = computed(() => (props.generic || failed.value ? null : device.info?.image ?? null));
+const photo = computed(() => (props.generic || failed.value ? null : currentPhoto.value));
 watch(
-  () => device.info?.image?.src,
+  () => currentPhoto.value?.src,
   () => (failed.value = false)
 );
 const roles = computed(() => device.capabilities?.buttons?.slots?.map((s) => s.role) ?? ["left", "right", "middle", "back", "forward"]);

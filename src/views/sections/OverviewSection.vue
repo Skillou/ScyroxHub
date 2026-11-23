@@ -50,10 +50,17 @@
       </RouterLink>
     </section>
 
-    <section v-if="firmware.length" class="card" :aria-label="t('overview.software')">
+    <section v-if="firmware.length || caps.firmwareUpdate" class="card" :aria-label="t('overview.software')">
       <div v-for="row in firmware" :key="row.label" class="list-row">
         <span>{{ row.label }}</span>
         <span class="row-value tabular">{{ row.value }}</span>
+      </div>
+      <div v-if="caps.firmwareUpdate" class="list-row">
+        <div class="row-text">
+          <span class="row-label">{{ t("fw.title") }}</span>
+          <span class="row-hint">{{ caps.firmwareUpdate.mode === "external" ? t("fw.rowHintExternal", { site: caps.firmwareUpdate.site }) : t("fw.rowHint") }}</span>
+        </div>
+        <UiButton size="sm" @click="openFirmwareUpdate"><Download :size="14" aria-hidden="true" /> {{ t("fw.update") }}</UiButton>
       </div>
     </section>
 
@@ -63,13 +70,14 @@
 
 <script setup>
 import { computed } from "vue";
-import { Activity, Cable, Crosshair, MousePointerClick, MoonStar, ScanLine } from "lucide-vue-next";
+import { Activity, Cable, Download, Crosshair, MousePointerClick, MoonStar, ScanLine } from "lucide-vue-next";
 import UiButton from "@/ui/UiButton.vue";
 import ColorChip from "@/ui/ColorChip.vue";
 import BatteryRing from "@/ui/BatteryRing.vue";
 import DeviceVisual from "@/ui/DeviceVisual.vue";
 import { device } from "@/core/device/store.js";
-import { finish } from "@/core/finish.js";
+import { finishLabel } from "@/core/finish.js";
+import { openFirmwareUpdate } from "@/core/firmwareFlow.js";
 import { sections } from "@/router/sections.js";
 import { fmt, t } from "@/i18n/index.js";
 import { formatDuration, formatRate } from "./format.js";
@@ -89,8 +97,7 @@ const greeting = computed(() => {
 const link = computed(() => (info.value.virtual ? t("status.demo") : info.value.wired ? t("status.wired") : t("status.wireless")));
 const heroSub = computed(() => {
   const parts = [];
-  if (!info.value.image) parts.push(t(finish.value.label));
-  else parts.push(info.value.brand);
+  if (finishLabel.value) parts.push(finishLabel.value);
   parts.push(link.value);
   return parts.join(" · ");
 });

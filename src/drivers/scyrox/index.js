@@ -1,4 +1,5 @@
 import { createCompxDriver } from "../compx/driver.js";
+import { SCYROX_MODELS } from "../catalog.js";
 
 /** Souris Scyrox (V8 et dérivés) — chipset Compx, VID 0x3554. */
 export default createCompxDriver({
@@ -11,4 +12,6 @@ export default createCompxDriver({
   profiles: 3,
   score: 20,
   productName: (hid) => hid.productName || "Scyrox",
+  updateUrl: "https://www.scyrox.net/",
+  variants: SCYROX_MODELS,
 });

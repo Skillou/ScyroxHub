@@ -1,9 +1,12 @@
 import { computed, ref } from "vue";
 import { device } from "./device/store.js";
+import { t, tl } from "../i18n/index.js";
 
 /**
- * Finition affichée de la souris (couleur de la coque sur l'illustration).
- * Purement visuel : mémorisé par appareil dans le navigateur.
+ * Apparence affichée de la souris, mémorisée par appareil et par modèle :
+ *  - si le modèle a des photos : le coloris (photo correspondante) ;
+ *  - sinon : la couleur de coque de l'illustration générique.
+ * Purement visuel, rien n'est écrit dans la souris.
  */
 export const FINISHES = [
   { id: "black", shell: "#1C1C21", side: "#3A3A42", label: "finish.black" },
@@ -18,20 +21,42 @@ const version = ref(0); // force la relecture après écriture
 function storageKey() {
   const i = device.info;
   if (!i) return null;
-  return i.vendorId != null ? `skiu.finish.${i.vendorId}:${i.productId}` : `skiu.finish.${i.brand}`;
+  const who = i.vendorId != null ? `${i.vendorId}:${i.productId}` : i.brand;
+  return `skiu.finish.${who}.${i.variant || "generic"}`;
 }
 
-export const finish = computed(() => {
+const storedId = computed(() => {
   version.value;
   const key = storageKey();
-  let id = null;
   try {
-    id = key && localStorage.getItem(key);
+    return key ? localStorage.getItem(key) : null;
   } catch {
-    /* stockage indisponible */
+    return null;
   }
-  return FINISHES.find((f) => f.id === id) ?? FINISHES[0];
 });
+
+/** Couleur de l'illustration générique. */
+export const finish = computed(() => FINISHES.find((f) => f.id === storedId.value) ?? FINISHES[0]);
+
+/** Photo à afficher (coloris choisi) ou null si le modèle n'en a pas. */
+export const photo = computed(() => {
+  const img = device.info?.image;
+  if (!img) return null;
+  const colors = img.colors ?? [];
+  if (!colors.length) return img.src ? img : null;
+  const color = colors.find((c) => c.id === storedId.value) ?? colors[0];
+  return { ...img, src: color.src, color };
+});
+
+/** Choix proposés dans Réglages : coloris des photos, sinon couleurs de coque. */
+export const finishOptions = computed(() => {
+  const colors = device.info?.image?.colors;
+  if (colors?.length) return colors.map((c) => ({ id: c.id, label: tl(c.label), src: c.src }));
+  return FINISHES.map((f) => ({ id: f.id, label: t(f.label), shell: f.shell }));
+});
+
+export const currentFinishId = computed(() => photo.value?.color?.id ?? finish.value.id);
+export const finishLabel = computed(() => finishOptions.value.find((o) => o.id === currentFinishId.value)?.label ?? "");
 
 export function setFinish(id) {
   const key = storageKey();
