@@ -110,7 +110,9 @@
           <span>{{ info.wired || !info.firmware?.dongle ? t("device.firmware") : `${t("device.firmware")} · ${t("device.firmwareDongle")}` }}</span>
           <span class="fw-right">
             <span class="row-value tabular">{{ firmwareText }}</span>
-            <UiButton v-if="caps.firmwareUpdate" size="sm" variant="secondary" @click="openFirmwareUpdate">{{ t("fw.update") }}</UiButton>
+            <UiButton v-if="caps.firmwareUpdate" size="sm" :variant="updateAvailable ? 'primary' : 'secondary'" :title="updateAvailable ? t('fw.available') : null" @click="openFirmwareUpdate()">
+              {{ updateAvailable ? t("fw.available") : t("fw.update") }}
+            </UiButton>
           </span>
         </div>
         <DeviceLook />
@@ -176,7 +178,7 @@ import BatteryRing from "@/ui/BatteryRing.vue";
 import ClickTester from "./settings/ClickTester.vue";
 import DeviceLook from "./settings/DeviceLook.vue";
 import { device, disconnect, runAction, setSetting } from "@/core/device/store.js";
-import { openFirmwareUpdate } from "@/core/firmwareFlow.js";
+import { openFirmwareUpdate, updateAvailable } from "@/core/firmwareFlow.js";
 import { applyTheme, theme } from "@/core/theme.js";
 import { toast } from "@/core/toast.js";
 import { LOCALES, locale, setLocale, t, tl } from "@/i18n/index.js";

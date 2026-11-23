@@ -85,10 +85,14 @@ const SCYROX_HOTSPOTS = {
   back: { x: 5, y: 47 },
 };
 
-/** Identifiants Scyrox (cid + mid) → coloris. */
-const scyrox = (id, name, re, colors) => ({
+/**
+ * Identifiants Scyrox (cid + mid) → coloris.
+ * `firmware` : dernière version publiée et outil officiel (cfg.json de scyrox.net, relevé le 2026-11-23).
+ */
+const scyrox = (id, name, re, colors, firmware = null) => ({
   id,
   name,
+  firmware,
   match: (hid) => re.test(hid.productName ?? ""),
   image: {
     hotspots: SCYROX_HOTSPOTS,
@@ -104,9 +108,26 @@ export const SCYROX_MODELS = [
   scyrox("v8s", "Scyrox V8S", /v8\s*s/i, [["3E05", "pink"], ["3E0E", "white"], ["3E0F", "yellow"]]),
   scyrox("v6s", "Scyrox V6S", /v6\s*s/i, [["3E06", "pink"], ["3E11", "white"], ["3E12", "blue"]]),
   scyrox("v10", "Scyrox V10", /v10/i, [["3E07", "forged-black"], ["3E08", "forged-red"], ["3E09", "forged-white"]]),
-  scyrox("v8", "Scyrox V8", /v8/i, [["3E01", "black"], ["3E0A", "white"], ["3E0B", "yellow"]]),
-  scyrox("v6", "Scyrox V6", /v6/i, [["3E02", "black"], ["3E0C", "white"], ["3E0D", "blue"]]),
+  scyrox("v8", "Scyrox V8", /v8/i, [["3E01", "black"], ["3E0A", "white"], ["3E0B", "yellow"]], {
+    device: "2.22",
+    tool: "https://www.scyrox.net/download/V8%20mouse%20Upgrade%20Tool.zip",
+  }),
+  scyrox("v6", "Scyrox V6", /v6/i, [["3E02", "black"], ["3E0C", "white"], ["3E0D", "blue"]], {
+    device: "2.24",
+    tool: "https://www.scyrox.net/download/V6%20mouse%20Upgrade%20Tool.zip",
+  }),
 ];
 
 /** Vignette d'un modèle (premier coloris). */
 export const thumbOf = (variant) => variant.image?.colors?.[0]?.src ?? variant.image?.src ?? null;
+
+/** Compare deux versions « 2.22 » / « v2.22 » : < 0 si a est plus ancienne que b. */
+export function compareVersions(a, b) {
+  const parts = (v) => String(v ?? "").replace(/^v/i, "").split(".").map((x) => parseInt(x, 16) || 0);
+  const [pa, pb] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}

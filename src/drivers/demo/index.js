@@ -71,7 +71,13 @@ class DemoSession {
       },
       battery: true,
       factoryReset: true,
-      firmwareUpdate: { mode: "simulated" },
+      firmwareUpdate: {
+        mode: "simulated",
+        targets: [
+          { id: "device", latest: "1.25" },
+          { id: "dongle", latest: "1.09" },
+        ],
+      },
     };
     this.status = { online: true, battery: { level: 82, charging: false } };
   }
@@ -115,12 +121,12 @@ class DemoSession {
     }
     if (name === "firmwareUpdate") {
       // Simulation fidèle des phases d'une vraie mise à jour (aucune écriture réelle).
-      const progress = typeof arg === "function" ? arg : () => {};
+      const { target = "device", progress = () => {} } = typeof arg === "function" ? { progress: arg } : arg ?? {};
       progress({ phase: "prepare", value: 0 });
       await sleep(900);
       progress({ phase: "enter", value: 0 });
       await sleep(1200);
-      for (let v = 0; v <= 100; v += 2) {
+      for (let v = 0; v <= 100; v += target === "dongle" ? 4 : 2) {
         progress({ phase: "write", value: v });
         await sleep(70);
       }
@@ -128,8 +134,8 @@ class DemoSession {
       await sleep(900);
       progress({ phase: "reboot", value: 100 });
       await sleep(1100);
-      const [major, minor] = this.info.firmware.device.split(".").map(Number);
-      this.info.firmware.device = `${major}.${String(minor + 1).padStart(2, "0")}`;
+      const latest = this.capabilities.firmwareUpdate.targets.find((t) => t.id === target)?.latest;
+      if (latest) this.info.firmware[target] = latest;
       return;
     }
     await sleep(400);

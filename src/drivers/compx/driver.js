@@ -253,8 +253,26 @@ class CompxSession {
       battery: wireless,
       factoryReset: m.factoryReset !== false,
       // Mise à jour : faite par l'outil officiel de la marque (protocole de flash non reproduit).
-      firmwareUpdate: m.updateUrl ? { mode: "external", url: m.updateUrl, site: m.updateSite ?? new URL(m.updateUrl).host } : null,
+      firmwareUpdate: this.firmwareUpdateSpec(wireless),
     };
+  }
+
+  /**
+   * Cibles de mise à jour : la souris, et le récepteur en sans-fil.
+   * `kind` : "web" (outil dans le navigateur) ou "download" (programme à installer).
+   */
+  firmwareUpdateSpec(wireless) {
+    const m = this.model;
+    if (!m.updateUrl) return null;
+    const site = m.updateSite ?? new URL(m.updateUrl).host;
+    const web = { kind: "web", url: m.updateUrl, site };
+    const targets = [
+      m.firmware?.tool
+        ? { id: "device", kind: "download", url: m.firmware.tool, site, latest: m.firmware.device ?? null }
+        : { id: "device", ...web, latest: m.firmware?.device ?? null },
+    ];
+    if (wireless) targets.push({ id: "dongle", ...web, latest: m.firmware?.dongle ?? null });
+    return { mode: "external", url: m.updateUrl, site, targets };
   }
 
   /** Veille : adresses et unité dépendent du firmware. Valeurs UI en secondes. */

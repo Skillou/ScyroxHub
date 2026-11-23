@@ -51,9 +51,12 @@
  * @property {{ slots: ButtonSlot[], actions: string[], media: number[], maxKeys: number }} [buttons]
  * @property {boolean} [battery]
  * @property {boolean} [factoryReset]
- * @property {{ mode: "external", url: string, site: string } | { mode: "simulated" }} [firmwareUpdate]
+ * @property {{ mode: "external"|"simulated", url?: string, site?: string, targets: FirmwareTarget[] }} [firmwareUpdate]
  *   "external" : l'app libère la souris et guide l'utilisateur dans l'outil officiel.
- *   "simulated" : mise à jour simulée par la session via action("firmwareUpdate", onProgress).
+ *   "simulated" : mise à jour simulée par la session via action("firmwareUpdate", { target, progress }).
+ *
+ * @typedef {{ id: "device"|"dongle", kind?: "web"|"download", url?: string, site?: string, latest?: string|null }} FirmwareTarget
+ *   Ce qui peut être mis à jour (souris, récepteur). `latest` : dernière version publiée connue.
  *
  * @typedef {{ role: string, label: LabelLike }} ButtonSlot
  *   role ∈ left | right | middle | back | forward | dpi | extra — sert au dessin de la souris

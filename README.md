@@ -31,6 +31,11 @@ confié à l'outil officiel de la marque (hub.atk.pro, scyrox.net) : SkiuMouse l
 suit ses redémarrages puis compare les versions avant / après. Le protocole de flash n'est pas
 reproduit volontairement, pour ne pas risquer de bloquer une souris. En démo, la mise à jour est simulée.
 
+On choisit d'abord quoi mettre à jour : la souris ou le récepteur 2.4 GHz (en sans-fil), chacun avec
+sa version installée, la dernière version connue et une liste de vérifications adaptée. Pour les
+Scyrox V8 et V6, la dernière version publiée (`cfg.json` de scyrox.net) et le lien de l'outil Windows
+officiel sont dans `src/drivers/catalog.js` : à mettre à jour quand Scyrox publie un nouveau firmware.
+
 ## Tests
 
 ```sh

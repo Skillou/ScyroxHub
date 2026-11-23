@@ -51,16 +51,25 @@
     </section>
 
     <section v-if="firmware.length || caps.firmwareUpdate" class="card" :aria-label="t('overview.software')">
-      <div v-for="row in firmware" :key="row.label" class="list-row">
-        <span>{{ row.label }}</span>
-        <span class="row-value tabular">{{ row.value }}</span>
+      <div v-for="row in firmware" :key="row.id" class="list-row">
+        <span class="fw-label">
+          <span class="fw-art" aria-hidden="true"><FirmwareArt :kind="row.id === 'dongle' ? 'dongle' : 'mouse'" /></span>
+          {{ row.label }}
+        </span>
+        <span class="fw-right">
+          <button v-if="row.outdated" type="button" class="fw-new" @click="openFirmwareUpdate(row.id)">
+            <ChevronsUp :size="13" :stroke-width="2.6" aria-hidden="true" /> {{ t("fw.newVersion", { v: row.latest }) }}
+          </button>
+          <span v-else-if="row.upToDate" class="fw-ok"><Check :size="13" :stroke-width="3" aria-hidden="true" /> {{ t("fw.upToDate") }}</span>
+          <span class="row-value tabular">{{ row.value }}</span>
+        </span>
       </div>
       <div v-if="caps.firmwareUpdate" class="list-row">
         <div class="row-text">
           <span class="row-label">{{ t("fw.title") }}</span>
           <span class="row-hint">{{ caps.firmwareUpdate.mode === "external" ? t("fw.rowHintExternal", { site: caps.firmwareUpdate.site }) : t("fw.rowHint") }}</span>
         </div>
-        <UiButton size="sm" @click="openFirmwareUpdate"><Download :size="14" aria-hidden="true" /> {{ t("fw.update") }}</UiButton>
+        <UiButton size="sm" @click="openFirmwareUpdate()"><Download :size="14" aria-hidden="true" /> {{ t("fw.update") }}</UiButton>
       </div>
     </section>
 
@@ -70,14 +79,15 @@
 
 <script setup>
 import { computed } from "vue";
-import { Activity, Cable, Download, Crosshair, MousePointerClick, MoonStar, ScanLine } from "lucide-vue-next";
+import { Activity, Cable, Check, ChevronsUp, Download, Crosshair, MousePointerClick, MoonStar, ScanLine } from "lucide-vue-next";
 import UiButton from "@/ui/UiButton.vue";
 import ColorChip from "@/ui/ColorChip.vue";
 import BatteryRing from "@/ui/BatteryRing.vue";
 import DeviceVisual from "@/ui/DeviceVisual.vue";
 import { device } from "@/core/device/store.js";
 import { finishLabel } from "@/core/finish.js";
-import { openFirmwareUpdate } from "@/core/firmwareFlow.js";
+import { firmwareTargets, openFirmwareUpdate } from "@/core/firmwareFlow.js";
+import FirmwareArt from "@/ui/FirmwareArt.vue";
 import { sections } from "@/router/sections.js";
 import { fmt, t } from "@/i18n/index.js";
 import { formatDuration, formatRate } from "./format.js";
@@ -138,11 +148,13 @@ const tiles = computed(() => {
 
 const firmware = computed(() => {
   const fw = info.value.firmware ?? {};
+  const status = Object.fromEntries(firmwareTargets.value.map((tg) => [tg.id, tg]));
   const rows = [];
-  if (fw.device) rows.push({ label: t("overview.firmwareDevice"), value: fw.device });
-  if (fw.dongle && !info.value.wired) rows.push({ label: t("overview.firmwareDongle"), value: fw.dongle });
+  if (fw.device) rows.push({ id: "device", label: t("overview.firmwareDevice"), value: fw.device, ...pick(status.device) });
+  if (fw.dongle && !info.value.wired) rows.push({ id: "dongle", label: t("overview.firmwareDongle"), value: fw.dongle, ...pick(status.dongle) });
   return rows;
 });
+const pick = (tg) => ({ outdated: !!tg?.outdated, upToDate: !!tg?.upToDate, latest: tg?.latest ?? null });
 </script>
 
 <style scoped>
@@ -280,5 +292,47 @@ const firmware = computed(() => {
   .tile-value {
     font-size: 20px;
   }
+}
+.fw-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.fw-art {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--fill);
+}
+.fw-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.fw-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #7c5cf0, #e26d8f);
+}
+.fw-new:hover {
+  filter: brightness(1.08);
+}
+.fw-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
 }
 </style>
