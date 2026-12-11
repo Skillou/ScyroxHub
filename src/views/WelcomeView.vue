@@ -28,7 +28,13 @@
 
           <Transition name="fade">
             <p v-if="device.phase === 'error' && device.error" class="note danger notice" role="alert">
-              <CircleAlert :size="16" /> <span>{{ device.error }}</span>
+              <CircleAlert :size="16" />
+              <span class="notice-body">
+                <span>{{ device.error }}</span>
+                <button v-if="device.unknown" type="button" class="link report" @click="copyReport">
+                  <ClipboardCopy :size="14" aria-hidden="true" /> {{ t("welcome.copyReport") }}
+                </button>
+              </span>
             </p>
           </Transition>
 
@@ -84,13 +90,14 @@
 
 <script setup>
 import { computed } from "vue";
-import { CircleAlert, Crosshair, Gauge, Layers, Lock, MousePointerClick, Sparkles, TriangleAlert, Usb } from "lucide-vue-next";
+import { CircleAlert, ClipboardCopy, Crosshair, Gauge, Layers, Lock, MousePointerClick, Sparkles, TriangleAlert, Usb } from "lucide-vue-next";
 import AppTopBar from "./shell/AppTopBar.vue";
 import UiButton from "@/ui/UiButton.vue";
 import ColorChip from "@/ui/ColorChip.vue";
 import MouseIllustration from "@/ui/MouseIllustration.vue";
 import { isWebHidSupported } from "@/core/hid/HidTransport.js";
-import { device, requestDevice, startDemo } from "@/core/device/store.js";
+import { device, diagnosticReport, requestDevice, startDemo } from "@/core/device/store.js";
+import { toast } from "@/core/toast.js";
 import { listDrivers } from "@/core/device/registry.js";
 import { ACCENT_ORDER, chipGradient } from "@/core/palette.js";
 import { t, tm } from "@/i18n/index.js";
@@ -104,6 +111,15 @@ const features = [
   { key: "buttons", icon: MousePointerClick, color: "pink" },
   { key: "profiles", icon: Layers, color: "orange" },
 ];
+
+async function copyReport() {
+  try {
+    await navigator.clipboard.writeText(diagnosticReport());
+    toast(t("welcome.reportCopied"), { type: "success" });
+  } catch {
+    toast(t("errors.action"), { type: "error" });
+  }
+}
 
 async function connect(showAll) {
   try {
@@ -172,6 +188,20 @@ async function connect(showAll) {
 .notice {
   margin-top: 20px;
   max-width: 520px;
+}
+.notice-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.link.report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: inherit;
+  font-weight: 600;
 }
 .link {
   margin-top: 18px;

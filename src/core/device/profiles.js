@@ -1,5 +1,5 @@
 import { reactive } from "vue";
-import { device, setSetting } from "./store.js";
+import { batchSettings, device, setSetting } from "./store.js";
 import { clamp, clone } from "../utils/index.js";
 
 /**
@@ -206,11 +206,13 @@ export async function applyConfig(target, { sameDriver } = {}) {
     sameDriver: sameDriver ?? false,
   });
   let failed = 0;
-  for (const [path, value] of writes) {
-    if (!device.config) return { total: writes.length, failed: writes.length };
-    if (!(await setSetting(path, value, { quiet: true }))) failed++;
-  }
-  return { total: writes.length, failed };
+  return batchSettings(async () => {
+    for (const [path, value] of writes) {
+      if (!device.config) return { total: writes.length, failed: writes.length };
+      if (!(await setSetting(path, value, { quiet: true }))) failed++;
+    }
+    return { total: writes.length, failed };
+  });
 }
 
 export function applyProfile(profile) {

@@ -152,6 +152,21 @@
           <span class="row-label">{{ t("prefs.language") }}</span>
           <UiSegmented :options="LOCALES" :model-value="locale" :label="t('prefs.language')" @update:model-value="setLocale" />
         </div>
+        <div v-if="canInstall || isInstalled" class="list-row">
+          <span class="install-text">
+            <span>{{ t("install.title") }}</span>
+            <span class="muted small">{{ isInstalled ? t("install.done") : t("install.hint") }}</span>
+          </span>
+          <UiButton v-if="canInstall" size="sm" @click="installApp">
+            <Download :size="15" aria-hidden="true" /> {{ t("install.action") }}
+          </UiButton>
+        </div>
+        <div class="list-row">
+          <span>{{ t("shortcuts.title") }}</span>
+          <UiButton size="sm" variant="secondary" @click="shortcutsHelpOpen = true">
+            <Keyboard :size="15" aria-hidden="true" /> {{ t("shortcuts.show") }}
+          </UiButton>
+        </div>
       </div>
     </section>
 
@@ -168,7 +183,9 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { Info, LogOut, MousePointerClick, Move, Palette, Wifi, Zap } from "lucide-vue-next";
+import { Download, Info, Keyboard, LogOut, MousePointerClick, Move, Palette, Wifi, Zap } from "lucide-vue-next";
+import { canInstall, installApp, isInstalled } from "@/core/install.js";
+import { shortcutsHelpOpen } from "@/core/shortcuts.js";
 import SectionTitle from "@/ui/SectionTitle.vue";
 import UiToggle from "@/ui/UiToggle.vue";
 import UiSegmented from "@/ui/UiSegmented.vue";
@@ -280,5 +297,13 @@ async function leave() {
 }
 .list-row .select {
   max-width: 55%;
+}
+.install-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.install-text .small {
+  font-size: 13px;
 }
 </style>

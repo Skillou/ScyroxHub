@@ -6,6 +6,7 @@
         <CircleCheck v-else-if="item.type === 'success'" :size="18" />
         <Info v-else :size="18" />
         <span>{{ item.message }}</span>
+        <button v-if="item.action" type="button" class="toast-action" @click="run(item)">{{ item.action.label }}</button>
       </div>
     </TransitionGroup>
   </div>
@@ -13,7 +14,12 @@
 
 <script setup>
 import { CircleAlert, CircleCheck, Info } from "lucide-vue-next";
-import { toasts } from "@/core/toast.js";
+import { dismissToast, toasts } from "@/core/toast.js";
+
+function run(item) {
+  dismissToast(item.id);
+  item.action.run();
+}
 </script>
 
 <style scoped>
@@ -44,6 +50,21 @@ import { toasts } from "@/core/toast.js";
   font-size: 14px;
   font-weight: 500;
 }
+.toast-action {
+  pointer-events: auto;
+  margin: -4px -8px -4px 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--on-inverse) 14%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.toast-action:hover {
+  background: color-mix(in srgb, var(--on-inverse) 24%, transparent);
+}
 .toast.error svg {
   color: #ff6b6b;
 }
@@ -53,7 +74,22 @@ import { toasts } from "@/core/toast.js";
 .toast.info svg {
   color: #9dbbff;
 }
-:root[data-theme="dark"] .toast.error svg {
+:root[data-theme="dark"] .toast-action {
+  pointer-events: auto;
+  margin: -4px -8px -4px 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--on-inverse) 14%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.toast-action:hover {
+  background: color-mix(in srgb, var(--on-inverse) 24%, transparent);
+}
+.toast.error svg {
   color: var(--danger);
 }
 .toast-enter-active,

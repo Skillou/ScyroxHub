@@ -8,6 +8,17 @@ clair / sombre automatique, FR / EN.
 Les profils peuvent être enregistrés dans le navigateur, exportés en `.skiumouse.json`
 et réappliqués sur n'importe quelle souris compatible.
 
+Aussi :
+
+- **Annuler / rétablir** chaque modification (`Ctrl+Z`, `Ctrl+Y`, bouton dans la barre du haut,
+  bouton dans le toast). Les écritures groupées (profil, restauration des boutons) s'annulent d'un coup.
+- **Raccourcis clavier** : `Alt+1…5` pour changer d'écran, `[` `]` pour le niveau de DPI, `?` pour l'aide.
+- **Ta visée en jeu** (Performance et DPI) : cm/360, eDPI, sensibilité à régler sur chaque niveau
+  de DPI pour garder la même visée, conversion entre jeux (CS2, Valorant, Apex, Overwatch 2…).
+- **Installable** (PWA) et utilisable hors ligne en production : *Réglages › Application › Installer*.
+
+Les user stories et la feuille de route sont dans [USER_STORIES.md](USER_STORIES.md).
+
 ## Démarrer
 
 ```sh

@@ -36,6 +36,28 @@
     </component>
 
     <nav class="tools" :aria-label="t('topbar.tools')">
+      <Transition name="fade">
+        <button
+          v-if="connected && history.undo.length"
+          type="button"
+          class="tool"
+          :aria-label="t('history.undoTitle')"
+          :title="`${t('history.undoTitle')} (${MOD}+Z)`"
+          @click="undoWithToast"
+        >
+          <Undo2 :size="20" :stroke-width="1.7" />
+        </button>
+      </Transition>
+      <button
+        v-if="connected"
+        type="button"
+        class="tool hide-touch"
+        :aria-label="t('shortcuts.open')"
+        :title="`${t('shortcuts.open')} (?)`"
+        @click="shortcutsHelpOpen = true"
+      >
+        <Keyboard :size="20" :stroke-width="1.7" />
+      </button>
       <UiMenu :label="t('topbar.appearance')" :model-value="theme" :options="themeOptions" @update:model-value="applyTheme">
         <template #icon><component :is="themeIcon" :size="20" :stroke-width="1.7" /></template>
       </UiMenu>
@@ -52,10 +74,12 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { BatteryLow, CircleCheck, Globe, Monitor, Moon, MoonStar, Settings, Sparkles, Sun, Timer } from "lucide-vue-next";
+import { BatteryLow, CircleCheck, Globe, Keyboard, Monitor, Moon, MoonStar, Settings, Sparkles, Sun, Timer, Undo2 } from "lucide-vue-next";
 import Logo from "@/ui/Logo.vue";
 import UiMenu from "@/ui/UiMenu.vue";
-import { device } from "@/core/device/store.js";
+import { device, history } from "@/core/device/store.js";
+import { undoWithToast } from "@/core/history.js";
+import { MOD, shortcutsHelpOpen } from "@/core/shortcuts.js";
 import { applyTheme, theme } from "@/core/theme.js";
 import { LOCALES, locale, setLocale, t } from "@/i18n/index.js";
 
@@ -209,6 +233,17 @@ a.alert:hover {
   justify-content: center;
   color: var(--text);
   transition: background 0.15s var(--ease);
+}
+button.tool {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+@media (hover: none) {
+  .hide-touch {
+    display: none;
+  }
 }
 .tool:hover,
 .tool.router-link-active {

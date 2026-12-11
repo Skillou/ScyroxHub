@@ -117,7 +117,7 @@ import { Check } from "lucide-vue-next";
 import UiSlider from "@/ui/UiSlider.vue";
 import UiStepper from "@/ui/UiStepper.vue";
 import UiButton from "@/ui/UiButton.vue";
-import { device, setSetting } from "@/core/device/store.js";
+import { batchSettings, device, setSetting } from "@/core/device/store.js";
 import { accentAt } from "@/core/palette.js";
 import { clamp } from "@/core/utils/index.js";
 import { fmt, t } from "@/i18n/index.js";
@@ -189,9 +189,11 @@ function cancelInput(e) {
   e.target.blur();
 }
 
-async function setCount(count) {
-  if (dpi.value.active >= count) await setSetting("dpi.active", count - 1);
-  await setSetting("dpi.count", count);
+function setCount(count) {
+  return batchSettings(async () => {
+    if (dpi.value.active >= count) await setSetting("dpi.active", count - 1);
+    await setSetting("dpi.count", count);
+  });
 }
 </script>
 

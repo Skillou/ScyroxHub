@@ -21,3 +21,11 @@ document.documentElement.lang = locale.value;
 loadKeyboardLayout();
 
 createApp(App).use(router).mount("#app");
+
+// Application installable et utilisable hors ligne (en production seulement,
+// pour ne pas servir de vieux fichiers pendant le développement).
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((err) => console.warn("[sw]", err));
+  });
+}

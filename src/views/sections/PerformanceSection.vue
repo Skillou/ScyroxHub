@@ -40,6 +40,7 @@
     </section>
 
     <DpiPanel v-if="caps.dpi && cfg.dpi" />
+    <AimCalculator v-if="caps.dpi && cfg.dpi" />
 
     <section v-if="caps.lod?.length" class="card lod" aria-labelledby="lod-title">
       <div class="lod-text">
@@ -65,6 +66,7 @@ import { computed } from "vue";
 import { Leaf, Zap } from "lucide-vue-next";
 import PollingRateCard from "./performance/PollingRateCard.vue";
 import DpiPanel from "./performance/DpiPanel.vue";
+import AimCalculator from "./performance/AimCalculator.vue";
 import UiStepper from "@/ui/UiStepper.vue";
 import ColorChip from "@/ui/ColorChip.vue";
 import { device, setSetting } from "@/core/device/store.js";

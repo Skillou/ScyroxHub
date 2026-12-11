@@ -79,7 +79,7 @@ import UiButton from "@/ui/UiButton.vue";
 import UiSegmented from "@/ui/UiSegmented.vue";
 import MouseSchematic from "@/ui/MouseSchematic.vue";
 import ShortcutCapture from "./buttons/ShortcutCapture.vue";
-import { device, setSetting } from "@/core/device/store.js";
+import { batchSettings, device, setSetting } from "@/core/device/store.js";
 import { ACTION_GROUPS, MEDIA_USAGES, describeAction } from "@/core/device/actions.js";
 import { defaultActionFor } from "@/core/device/profiles.js";
 import { toast } from "@/core/toast.js";
@@ -149,12 +149,14 @@ async function restoreDefaults() {
   restoring.value = true;
   let changed = 0;
   let failed = 0;
-  for (const [i, s] of slots.value.entries()) {
-    const def = defaultActionFor(s.role, caps.value.actions);
-    if (!def || JSON.stringify(def) === JSON.stringify(cfg.value.buttons?.[i])) continue;
-    changed++;
-    if (!(await setSetting(`buttons.${i}`, def, { quiet: true }))) failed++;
-  }
+  await batchSettings(async () => {
+    for (const [i, s] of slots.value.entries()) {
+      const def = defaultActionFor(s.role, caps.value.actions);
+      if (!def || JSON.stringify(def) === JSON.stringify(cfg.value.buttons?.[i])) continue;
+      changed++;
+      if (!(await setSetting(`buttons.${i}`, def, { quiet: true }))) failed++;
+    }
+  });
   restoring.value = false;
   if (failed) toast(t("errors.write"), { type: "error" });
   else toast(changed ? t("buttons.resetDone") : t("buttons.resetNone"), { type: changed ? "success" : "info" });

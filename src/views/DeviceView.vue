@@ -35,6 +35,7 @@
         </div>
       </main>
     </div>
+    <ShortcutsSheet :open="shortcutsHelpOpen" :section-count="visibleSections.length" @close="shortcutsHelpOpen = false" />
   </div>
 </template>
 
@@ -46,9 +47,13 @@ import AppTopBar from "./shell/AppTopBar.vue";
 import AppSidebar from "./shell/AppSidebar.vue";
 import DeviceVisual from "@/ui/DeviceVisual.vue";
 import UiButton from "@/ui/UiButton.vue";
-import { device, disconnect } from "@/core/device/store.js";
+import ShortcutsSheet from "./shell/ShortcutsSheet.vue";
+import { device, disconnect, setSetting } from "@/core/device/store.js";
+import { redoWithToast, undoWithToast } from "@/core/history.js";
+import { shortcutsHelpOpen, useShortcuts } from "@/core/shortcuts.js";
+import { toast } from "@/core/toast.js";
 import { sections } from "@/router/sections.js";
-import { t } from "@/i18n/index.js";
+import { fmt, t } from "@/i18n/index.js";
 
 const route = useRoute();
 const router = useRouter();
@@ -82,6 +87,29 @@ const reload = () => location.reload();
 function focusMain() {
   main.value?.focus();
 }
+
+// ── Raccourcis clavier ──
+useShortcuts({
+  undo: () => device.config && undoWithToast(),
+  redo: () => device.config && redoWithToast(),
+  help: () => (shortcutsHelpOpen.value = true),
+  section: (i) => {
+    const s = visibleSections.value[i];
+    if (s) router.push({ name: s.name });
+  },
+  dpi: async (delta) => {
+    const dpi = device.config?.dpi;
+    if (!dpi || !caps.value.dpi) return;
+    const next = (dpi.active + delta + dpi.count) % dpi.count;
+    if (await setSetting("dpi.active", next)) {
+      toast(t("shortcuts.dpiToast", { n: next + 1, v: fmt(dpi.stages[next].value) }), {
+        key: "history",
+        duration: 2000,
+        action: { label: t("history.undo"), run: undoWithToast },
+      });
+    }
+  },
+});
 
 async function switchDevice() {
   await disconnect();
