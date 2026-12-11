@@ -108,14 +108,16 @@ export function exportProfile(profile, fallbackName = "Profil") {
   });
 }
 
-/** Lit un fichier exporté et l'ajoute aux profils locaux. Lève une erreur si invalide. */
-export async function importProfileFile(file) {
-  if (file.size > 256 * 1024) throw new Error("too-large");
-  const data = JSON.parse(await file.text());
+/** Ajoute aux profils locaux un profil venant d'un fichier ou d'un lien. */
+function addImported(data, fallbackName) {
   if (!isObject(data) || data.format !== FILE_FORMAT || !isObject(data.config)) throw new Error("invalid");
+  const name = String(data.name || fallbackName || "Profil").slice(0, 40);
+  // Le même lien ouvert deux fois ne crée pas de doublon.
+  const existing = localProfiles.find((p) => p.name === name && same(p.config, data.config));
+  if (existing) return existing;
   const profile = {
     id: newId(),
-    name: String(data.name || file.name.replace(/\.json$/i, "")).slice(0, 40),
+    name,
     createdAt: new Date().toISOString(),
     device: isObject(data.device) ? data.device : null,
     config: data.config,
@@ -123,6 +125,61 @@ export async function importProfileFile(file) {
   localProfiles.unshift(profile);
   persist();
   return profile;
+}
+
+/** Lit un fichier exporté et l'ajoute aux profils locaux. Lève une erreur si invalide. */
+export async function importProfileFile(file) {
+  if (file.size > 256 * 1024) throw new Error("too-large");
+  return addImported(JSON.parse(await file.text()), file.name.replace(/\.json$/i, ""));
+}
+
+// ── Liens de partage ─────────────────────────────────────────────────────────
+// Le profil est compressé puis encodé dans l'URL : rien ne passe par un serveur.
+
+const toBase64Url = (bytes) => {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const fromBase64Url = (s) => {
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+
+async function pipe(bytes, stream) {
+  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+/** Code compact (base64url, compressé) représentant un profil. */
+export async function encodeProfile(profile) {
+  const json = JSON.stringify({
+    format: FILE_FORMAT,
+    version: FILE_VERSION,
+    name: profile.name,
+    device: profile.device ?? null,
+    config: profile.config,
+  });
+  return toBase64Url(await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
+}
+
+/** Décode un code de partage. Lève une erreur si invalide. */
+export async function decodeProfile(code) {
+  if (typeof code !== "string" || code.length > 8000) throw new Error("invalid");
+  const bytes = await pipe(fromBase64Url(code), new DecompressionStream("deflate-raw"));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/** Lien qui ouvre SkiuMouse et ajoute le profil (actuel si `profile` est omis). */
+export async function shareLink(profile, fallbackName = "Profil") {
+  const p = profile ?? { name: fallbackName, device: deviceStamp(), config: currentConfig() };
+  const base = `${location.origin}${location.pathname}`;
+  return `${base}#/?profile=${await encodeProfile(p)}`;
+}
+
+/** Ajoute aux profils locaux le profil contenu dans un code de partage. */
+export async function importProfileCode(code) {
+  return addImported(await decodeProfile(code));
 }
 
 // ── Application sur la souris ────────────────────────────────────────────────

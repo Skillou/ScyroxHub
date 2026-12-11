@@ -15,6 +15,8 @@ import { useRoute, useRouter } from "vue-router";
 import ToastHost from "@/ui/ToastHost.vue";
 import FirmwareUpdateDialog from "@/views/firmware/FirmwareUpdateDialog.vue";
 import { autoReconnect, device, startDemo } from "@/core/device/store.js";
+import { importProfileCode } from "@/core/device/profiles.js";
+import { toast } from "@/core/toast.js";
 import { locale, t } from "@/i18n/index.js";
 
 const router = useRouter();
@@ -40,7 +42,27 @@ watch(locale, () => {
   document.title = title ? `${title} · SkiuMouse` : "SkiuMouse";
 });
 
+// Lien de partage `#/?profile=…` : le profil rejoint « Sur cet ordinateur ».
+async function importSharedProfile() {
+  await router.isReady();
+  const code = route.query.profile;
+  if (typeof code !== "string") return;
+  const { profile, ...query } = route.query;
+  router.replace({ query });
+  try {
+    const p = await importProfileCode(code);
+    toast(t("profiles.linkImported", { name: p.name }), {
+      type: "success",
+      duration: 5000,
+      action: { label: t("profiles.linkSee"), run: () => router.push(device.phase === "ready" ? { name: "profiles" } : { name: "welcome", query: { redirect: "/device/profiles" } }) },
+    });
+  } catch {
+    toast(t("profiles.linkError"), { type: "error", duration: 4000 });
+  }
+}
+
 onMounted(() => {
+  importSharedProfile();
   // `?demo` dans l'URL lance directement la souris virtuelle (pratique en développement).
   if (new URLSearchParams(location.search).has("demo")) startDemo();
   else autoReconnect();

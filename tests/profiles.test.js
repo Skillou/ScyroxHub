@@ -118,3 +118,21 @@ describe("defaultActionFor", () => {
     expect(defaultActionFor("extra", ["left"])).toBeNull();
   });
 });
+
+describe("liens de partage", () => {
+  it("encode puis décode un profil sans perte", async () => {
+    const { encodeProfile, decodeProfile } = await import("@/core/device/profiles.js");
+    const profile = { name: "Valorant 800", device: { name: "ATK Ghost", driver: "atk" }, config: base() };
+    const code = await encodeProfile(profile);
+    expect(code).toMatch(/^[A-Za-z0-9_-]+$/);
+    const data = await decodeProfile(code);
+    expect(data.format).toBe("skiumouse-profile");
+    expect(data.name).toBe("Valorant 800");
+    expect(data.config).toEqual(profile.config);
+  });
+
+  it("refuse un code invalide", async () => {
+    const { decodeProfile } = await import("@/core/device/profiles.js");
+    await expect(decodeProfile("pas-un-profil")).rejects.toThrow();
+  });
+});

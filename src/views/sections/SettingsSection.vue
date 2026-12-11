@@ -56,6 +56,19 @@
             <span class="row-value">{{ batteryText }}</span>
           </span>
         </div>
+        <div v-if="caps.battery && canNotify" class="list-row">
+          <div class="row-text">
+            <span id="tg-notify" class="row-label">{{ t("energy.notify") }}</span>
+            <span id="tg-notify-hint" class="row-hint">{{ t("energy.notifyHint", { n: LOW_BATTERY }) }}</span>
+          </div>
+          <UiToggle
+            :model-value="batteryNotify"
+            labelledby="tg-notify"
+            describedby="tg-notify-hint"
+            color="var(--green)"
+            @update:model-value="setBatteryNotify"
+          />
+        </div>
         <div v-if="caps.sleep" class="list-block">
           <div class="between">
             <span id="sleep-label" class="row-label">{{ t("energy.sleepAfter") }}</span>
@@ -185,6 +198,7 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Download, Info, Keyboard, LogOut, MousePointerClick, Move, Palette, Wifi, Zap } from "lucide-vue-next";
 import { canInstall, installApp, isInstalled } from "@/core/install.js";
+import { LOW_BATTERY, batteryNotify, canNotify, setBatteryNotify } from "@/core/batteryAlert.js";
 import { shortcutsHelpOpen } from "@/core/shortcuts.js";
 import SectionTitle from "@/ui/SectionTitle.vue";
 import UiToggle from "@/ui/UiToggle.vue";

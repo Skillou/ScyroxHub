@@ -6,6 +6,7 @@ import router from "./router/index.js";
 import { applyTheme } from "./core/theme.js";
 import { locale } from "./i18n/index.js";
 import { loadKeyboardLayout } from "./core/keyboard/hidKeys.js";
+import { watchBattery } from "./core/batteryAlert.js";
 
 applyTheme();
 
@@ -19,6 +20,7 @@ window.addEventListener("vite:preloadError", (event) => {
 window.addEventListener("load", () => setTimeout(() => sessionStorage.removeItem("skiu.reloaded"), 10000));
 document.documentElement.lang = locale.value;
 loadKeyboardLayout();
+watchBattery();
 
 createApp(App).use(router).mount("#app");
 

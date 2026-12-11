@@ -82,6 +82,9 @@
           </div>
           <div class="p-actions">
             <UiButton variant="primary" class="grow" :disabled="!!device.saving" @click="askApply(p)">{{ t("profiles.apply") }}</UiButton>
+            <button type="button" class="round" :aria-label="t('profiles.linkOne', { name: p.name })" :title="t('profiles.linkOne', { name: p.name })" @click="copyLink(p)">
+              <Link2 :size="16" />
+            </button>
             <button type="button" class="round" :aria-label="t('profiles.exportOne', { name: p.name })" :title="t('profiles.exportOne', { name: p.name })" @click="exportProfile(p)">
               <Share :size="16" />
             </button>
@@ -129,11 +132,11 @@
 
 <script setup>
 import { computed, ref } from "vue";
-import { Monitor, Plus, Share, Trash2, Upload } from "lucide-vue-next";
+import { Link2, Monitor, Plus, Share, Trash2, Upload } from "lucide-vue-next";
 import UiButton from "@/ui/UiButton.vue";
 import UiSheet from "@/ui/UiSheet.vue";
 import { device, setSetting } from "@/core/device/store.js";
-import { applyProfile, deleteProfile, exportProfile, importProfileFile, localProfiles, saveCurrentAsProfile } from "@/core/device/profiles.js";
+import { applyProfile, deleteProfile, exportProfile, importProfileFile, localProfiles, saveCurrentAsProfile, shareLink } from "@/core/device/profiles.js";
 import { ACCENT_ORDER, accentAt, chipGradient } from "@/core/palette.js";
 import { toast } from "@/core/toast.js";
 import { locale, t } from "@/i18n/index.js";
@@ -186,6 +189,16 @@ function confirmDelete() {
   deleteProfile(deleting.value.id);
   deleting.value = null;
   toast(t("profiles.deleted"));
+}
+
+// ── Partager par lien ──
+async function copyLink(p) {
+  try {
+    await navigator.clipboard.writeText(await shareLink(p));
+    toast(t("profiles.linkCopied"), { type: "success" });
+  } catch {
+    toast(t("errors.action"), { type: "error" });
+  }
 }
 
 // ── Importer ──

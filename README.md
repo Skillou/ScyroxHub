@@ -15,6 +15,9 @@ Aussi :
 - **Raccourcis clavier** : `Alt+1…5` pour changer d'écran, `[` `]` pour le niveau de DPI, `?` pour l'aide.
 - **Ta visée en jeu** (Performance et DPI) : cm/360, eDPI, sensibilité à régler sur chaque niveau
   de DPI pour garder la même visée, conversion entre jeux (CS2, Valorant, Apex, Overwatch 2…).
+- **Partage par lien** : un profil enregistré se partage en un lien (profil compressé dans l'URL,
+  aucun serveur) ; l'ouvrir l'ajoute aux profils « Sur cet ordinateur ».
+- **Batterie faible** : alerte sous 15 % et notification système optionnelle (*Réglages › Énergie*).
 - **Installable** (PWA) et utilisable hors ligne en production : *Réglages › Application › Installer*.
 
 Les user stories et la feuille de route sont dans [USER_STORIES.md](USER_STORIES.md).

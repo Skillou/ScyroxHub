@@ -182,6 +182,11 @@ export default {
     sleepTip: "A short delay saves battery, but the mouse may take a moment to wake up. 5 min is a good trade-off for gaming.",
     seconds: "{n} s",
     minutes: "{n} min",
+    notify: "Warn me when the battery is low",
+    notifyHint: "Desktop notification below {n} %, even when SkiuMouse is in the background.",
+    notifyDenied: "Notifications are blocked by the browser. Allow them in the site settings.",
+    lowTitle: "Low battery",
+    lowToast: "{name}: battery at {n} %, time to charge it",
   },
   clicks: {
     debounce: "Debounce",
@@ -288,6 +293,11 @@ export default {
   },
 
   profiles: {
+    linkOne: "Copy a share link for “{name}”",
+    linkCopied: "Link copied: anyone who opens it gets this profile",
+    linkImported: "Profile “{name}” added to your profiles",
+    linkSee: "View",
+    linkError: "This profile link is invalid or incomplete.",
     subtitleOnboard: "{n} profiles are stored in the mouse and follow it to any computer.",
     subtitleLocal: "Save your settings on this computer, export them and restore them in one click.",
     onboard: "In the mouse",
@@ -319,7 +329,7 @@ export default {
     deleteBody: "This profile will be removed from this browser. Export it first if you want to keep it.",
     imported: "Profile “{name}” imported",
     importError: "This file isn't a valid SkiuMouse profile.",
-    fileHint: "Exported profiles are .json files you can share.",
+    fileHint: "Share a profile as a link or a .json file: it works on any compatible mouse.",
   },
 
   look: {

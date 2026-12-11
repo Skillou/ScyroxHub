@@ -182,6 +182,11 @@ export default {
     sleepTip: "Un délai court économise la batterie, mais la souris peut mettre un instant à se réveiller. 5 min est un bon compromis pour jouer.",
     seconds: "{n} s",
     minutes: "{n} min",
+    notify: "Me prévenir quand la batterie est faible",
+    notifyHint: "Notification de l'ordinateur sous {n} %, même quand SkiuMouse est en arrière-plan.",
+    notifyDenied: "Notifications bloquées par le navigateur. Autorise-les dans les réglages du site.",
+    lowTitle: "Batterie faible",
+    lowToast: "{name} : batterie à {n} %, pense à la recharger",
   },
   clicks: {
     debounce: "Anti-rebond",
@@ -288,6 +293,11 @@ export default {
   },
 
   profiles: {
+    linkOne: "Copier un lien de partage pour « {name} »",
+    linkCopied: "Lien copié : quiconque l'ouvre récupère ce profil",
+    linkImported: "Profil « {name} » ajouté à tes profils",
+    linkSee: "Voir",
+    linkError: "Ce lien de profil est invalide ou incomplet.",
     subtitleOnboard: "{n} profils sont stockés dans la souris et la suivent sur n'importe quel ordinateur.",
     subtitleLocal: "Enregistre tes réglages sur cet ordinateur, exporte-les et retrouve-les en un clic.",
     onboard: "Dans la souris",
@@ -319,7 +329,7 @@ export default {
     deleteBody: "Ce profil sera retiré de ce navigateur. Exporte-le avant si tu veux le garder.",
     imported: "Profil « {name} » importé",
     importError: "Ce fichier n'est pas un profil SkiuMouse valide.",
-    fileHint: "Les profils exportés sont des fichiers .json que tu peux partager.",
+    fileHint: "Partage un profil par lien ou en fichier .json : il fonctionne sur toute souris compatible.",
   },
 
   look: {
