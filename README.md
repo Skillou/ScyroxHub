@@ -1,5 +1,8 @@
 # SkiuMouse
 
+[![CI](https://github.com/Skillou/ScyroxHub/actions/workflows/ci.yml/badge.svg)](https://github.com/Skillou/ScyroxHub/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/Skillou/ScyroxHub?label=version)](CHANGELOG.md)
+
 Configurateur de souris dans le navigateur (WebHID) : DPI, taux de rapport, capteur,
 boutons, batterie, profils. Design SkiuMouse (verre dépoli, palette bleu → violet → rose → orange),
 clair / sombre automatique, FR / EN.
@@ -20,7 +23,8 @@ Aussi :
 - **Batterie faible** : alerte sous 15 % et notification système optionnelle (*Réglages › Énergie*).
 - **Installable** (PWA) et utilisable hors ligne en production : *Réglages › Application › Installer*.
 
-Les user stories et la feuille de route sont dans [USER_STORIES.md](USER_STORIES.md).
+**Suivi du projet** : [backlog](docs/product/backlog.md) · [tâches](docs/project/suivi.md) ·
+[roadmap](docs/product/roadmap.md) · [versions](CHANGELOG.md) · [toute la documentation](docs/README.md)
 
 ## Démarrer
 
@@ -53,7 +57,9 @@ officiel sont dans `src/drivers/catalog.js` : à mettre à jour quand Scyrox pub
 ## Tests
 
 ```sh
-npm test
+npm test                 # tests unitaires
+npm run lint             # analyse du code
+npm run docs:check       # cohérence de la documentation
 ```
 
 ## Architecture
@@ -70,5 +76,7 @@ qui déclare ses capacités ; les écrans n'affichent que ce qui est supporté.
 | `src/views/` | Accueil, shell (barre du haut, menu), écrans de configuration |
 | `src/router/sections.js` | Liste des sections : ajouter une page = ajouter une entrée |
 | `src/i18n/` | Traductions FR / EN |
+
+Schémas et décisions : [docs/technical/architecture.md](docs/technical/architecture.md).
 
 Ajouter une marque (ATK, VXE, Lamzu…) : voir [`src/drivers/README.md`](src/drivers/README.md).
