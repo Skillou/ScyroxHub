@@ -180,6 +180,15 @@
             <Keyboard :size="15" aria-hidden="true" /> {{ t("shortcuts.show") }}
           </UiButton>
         </div>
+        <div class="list-row">
+          <span class="install-text">
+            <span>SkiuMouse</span>
+            <span class="muted small tabular">{{ t("release.version", { v: APP_VERSION }) }}</span>
+          </span>
+          <UiButton size="sm" variant="secondary" @click="whatsNewOpen = true">
+            <Gift :size="15" aria-hidden="true" /> {{ t("release.title") }}
+          </UiButton>
+        </div>
       </div>
     </section>
 
@@ -196,9 +205,10 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { Download, Info, Keyboard, LogOut, MousePointerClick, Move, Palette, Wifi, Zap } from "lucide-vue-next";
+import { Download, Gift, Info, Keyboard, LogOut, MousePointerClick, Move, Palette, Wifi, Zap } from "lucide-vue-next";
 import { canInstall, installApp, isInstalled } from "@/core/install.js";
 import { LOW_BATTERY, batteryNotify, canNotify, setBatteryNotify } from "@/core/batteryAlert.js";
+import { APP_VERSION, whatsNewOpen } from "@/core/release.js";
 import { shortcutsHelpOpen } from "@/core/shortcuts.js";
 import SectionTitle from "@/ui/SectionTitle.vue";
 import UiToggle from "@/ui/UiToggle.vue";

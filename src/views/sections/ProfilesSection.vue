@@ -75,6 +75,9 @@
             <span class="badge-num" :style="{ background: chipGradient(ACCENT_ORDER[i % ACCENT_ORDER.length]) }" aria-hidden="true">
               {{ initial(p.name) }}
             </span>
+            <button type="button" class="round" :aria-label="t('profiles.renameOne', { name: p.name })" :title="t('profiles.renameOne', { name: p.name })" @click="openRename(p)">
+              <Pencil :size="15" />
+            </button>
           </div>
           <div class="min0">
             <h3 class="p-name ellipsis">{{ p.name }}</h3>
@@ -112,10 +115,31 @@
 
     <!-- Appliquer -->
     <UiSheet :open="!!applying" :title="applying ? t('profiles.applyTitle', { name: applying.name }) : ''" @close="applying = null">
-      <p>{{ t("profiles.applyBody") }}</p>
+      <template v-if="changes.length">
+        <p>{{ t("profiles.applyBody") }}</p>
+        <ul class="changes" :aria-label="t('profiles.changes')">
+          <li v-for="c in changes" :key="c.path">
+            <span class="muted">{{ c.label }}</span>
+            <span class="tabular change-values"><s>{{ c.from }}</s> → <strong>{{ c.to }}</strong></span>
+          </li>
+        </ul>
+      </template>
+      <p v-else>{{ t("profiles.nothing") }}</p>
       <template #footer>
         <UiButton variant="secondary" :disabled="applyBusy" @click="applying = null">{{ t("common.cancel") }}</UiButton>
-        <UiButton :loading="applyBusy" @click="confirmApply">{{ t("profiles.apply") }}</UiButton>
+        <UiButton :loading="applyBusy" :disabled="!changes.length" @click="confirmApply">{{ t("profiles.apply") }}</UiButton>
+      </template>
+    </UiSheet>
+
+    <!-- Renommer -->
+    <UiSheet :open="!!renaming" :title="t('profiles.rename')" @close="renaming = null">
+      <form id="rename-form" class="save-form" @submit.prevent="confirmRename">
+        <label for="profile-rename" class="field-label">{{ t("profiles.name") }}</label>
+        <input id="profile-rename" v-model="newName" class="field" maxlength="40" autocomplete="off" autofocus required />
+      </form>
+      <template #footer>
+        <UiButton variant="secondary" @click="renaming = null">{{ t("common.cancel") }}</UiButton>
+        <UiButton type="submit" form="rename-form" :disabled="!newName.trim()">{{ t("common.save") }}</UiButton>
       </template>
     </UiSheet>
 
@@ -132,11 +156,12 @@
 
 <script setup>
 import { computed, ref } from "vue";
-import { Link2, Monitor, Plus, Share, Trash2, Upload } from "lucide-vue-next";
+import { Link2, Monitor, Pencil, Plus, Share, Trash2, Upload } from "lucide-vue-next";
 import UiButton from "@/ui/UiButton.vue";
 import UiSheet from "@/ui/UiSheet.vue";
 import { device, setSetting } from "@/core/device/store.js";
-import { applyProfile, deleteProfile, exportProfile, importProfileFile, localProfiles, saveCurrentAsProfile, shareLink } from "@/core/device/profiles.js";
+import { applyProfile, deleteProfile, exportProfile, importProfileFile, localProfiles, previewProfile, renameProfile, saveCurrentAsProfile, shareLink } from "@/core/device/profiles.js";
+import { describeChanges } from "./profiles/changes.js";
 import { ACCENT_ORDER, accentAt, chipGradient } from "@/core/palette.js";
 import { toast } from "@/core/toast.js";
 import { locale, t } from "@/i18n/index.js";
@@ -167,7 +192,10 @@ function save() {
 // ── Appliquer ──
 const applying = ref(null);
 const applyBusy = ref(false);
+const changes = ref([]);
 function askApply(p) {
+  // Figé à l'ouverture : la liste ne doit pas fondre pendant l'écriture.
+  changes.value = describeChanges(previewProfile(p), device.config, device.capabilities);
   applying.value = p;
 }
 async function confirmApply() {
@@ -180,6 +208,18 @@ async function confirmApply() {
   if (!total) toast(t("profiles.nothing"));
   else if (failed) toast(t("profiles.appliedPartial", { failed, total }), { type: "error", duration: 4000 });
   else toast(t("profiles.applied", { name: p.name }), { type: "success" });
+}
+
+// ── Renommer ──
+const renaming = ref(null);
+const newName = ref("");
+function openRename(p) {
+  newName.value = p.name;
+  renaming.value = p;
+}
+function confirmRename() {
+  renameProfile(renaming.value.id, newName.value);
+  renaming.value = null;
 }
 
 // ── Supprimer ──
@@ -229,7 +269,7 @@ async function onImport(e) {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
   gap: 16px;
 }
 .profile {
@@ -368,5 +408,26 @@ async function onImport(e) {
 .list-leave-to {
   opacity: 0;
   transform: scale(0.96);
+}
+.changes {
+  max-height: 260px;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+}
+.changes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.change-values {
+  text-align: right;
+}
+.change-values s {
+  color: var(--text-3);
 }
 </style>

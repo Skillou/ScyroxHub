@@ -44,3 +44,9 @@ export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export const hex = (n, pad = 4) =>
   "0x" + Number(n).toString(16).toUpperCase().padStart(pad, "0");
+
+/**
+ * Chemin d'un fichier de `public/` qui fonctionne aussi quand l'app est servie
+ * dans un sous-dossier (ex. GitLab Pages : /skiumouse/).
+ */
+export const asset = (path) => (path.startsWith("/") ? `${import.meta.env?.BASE_URL ?? "/"}${path.slice(1)}` : path);

@@ -49,7 +49,8 @@ let returnFocus = null;
 
 watch(
   () => props.open,
-  async (open) => {
+  async (open, before) => {
+    if (!open && !before) return; // montée fermée : rien à faire
     document.documentElement.style.overflow = open ? "hidden" : "";
     if (open) {
       returnFocus = document.activeElement;
@@ -60,7 +61,8 @@ watch(
       returnFocus?.focus?.();
       returnFocus = null;
     }
-  }
+  },
+  { immediate: true } // une fenêtre chargée à la demande est montée déjà ouverte
 );
 onBeforeUnmount(() => (document.documentElement.style.overflow = ""));
 

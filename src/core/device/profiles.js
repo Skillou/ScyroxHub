@@ -272,8 +272,15 @@ export async function applyConfig(target, { sameDriver } = {}) {
   });
 }
 
+const fromSameDriver = (profile) => profile.device?.driver === device.driverId;
+
 export function applyProfile(profile) {
-  return applyConfig(profile.config, { sameDriver: profile.device?.driver === device.driverId });
+  return applyConfig(profile.config, { sameDriver: fromSameDriver(profile) });
+}
+
+/** Écritures qu'entraînerait `applyProfile`, sans rien modifier. */
+export function previewProfile(profile) {
+  return diffConfig(device.config, profile.config, device.capabilities, { sameDriver: fromSameDriver(profile) });
 }
 
 // ── Boutons par défaut ───────────────────────────────────────────────────────

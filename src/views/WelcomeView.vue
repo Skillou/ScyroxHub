@@ -13,7 +13,11 @@
           <p class="subtitle">{{ t("welcome.subtitle") }}</p>
 
           <p v-if="!isWebHidSupported" class="note warn notice" role="alert">
-            <TriangleAlert :size="16" /> <span>{{ t("welcome.unsupported") }}</span>
+            <TriangleAlert :size="16" /> 
+            <span class="notice-body">
+              <span>{{ t("welcome.unsupported") }}</span>
+              <button type="button" class="link report" @click="copyAddress"><ClipboardCopy :size="14" aria-hidden="true" /> {{ t("welcome.copyAddress") }}</button>
+            </span>
           </p>
 
           <div class="cta">
@@ -112,14 +116,16 @@ const features = [
   { key: "profiles", icon: Layers, color: "orange" },
 ];
 
-async function copyReport() {
+async function copy(text, done) {
   try {
-    await navigator.clipboard.writeText(diagnosticReport());
-    toast(t("welcome.reportCopied"), { type: "success" });
+    await navigator.clipboard.writeText(text);
+    toast(done, { type: "success" });
   } catch {
     toast(t("errors.action"), { type: "error" });
   }
 }
+const copyReport = () => copy(diagnosticReport(), t("welcome.reportCopied"));
+const copyAddress = () => copy(location.href, t("welcome.addressCopied"));
 
 async function connect(showAll) {
   try {

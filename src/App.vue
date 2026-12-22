@@ -7,17 +7,24 @@
   </RouterView>
   <ToastHost />
   <FirmwareUpdateDialog />
+  <WhatsNewSheet v-if="whatsNewOpen || whatsNewLoaded" />
 </template>
 
 <script setup>
-import { onMounted, watch } from "vue";
+import { defineAsyncComponent, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ToastHost from "@/ui/ToastHost.vue";
 import FirmwareUpdateDialog from "@/views/firmware/FirmwareUpdateDialog.vue";
 import { autoReconnect, device, startDemo } from "@/core/device/store.js";
 import { importProfileCode } from "@/core/device/profiles.js";
 import { toast } from "@/core/toast.js";
+import { announceUpdate, whatsNewOpen } from "@/core/release.js";
 import { locale, t } from "@/i18n/index.js";
+
+// Chargé à la première ouverture seulement (contient tout le journal des versions).
+const WhatsNewSheet = defineAsyncComponent(() => import("@/views/shell/WhatsNewSheet.vue"));
+const whatsNewLoaded = ref(false);
+watch(whatsNewOpen, (open) => open && (whatsNewLoaded.value = true));
 
 const router = useRouter();
 const route = useRoute();
@@ -62,6 +69,7 @@ async function importSharedProfile() {
 }
 
 onMounted(() => {
+  announceUpdate();
   importSharedProfile();
   // `?demo` dans l'URL lance directement la souris virtuelle (pratique en développement).
   if (new URLSearchParams(location.search).has("demo")) startDemo();

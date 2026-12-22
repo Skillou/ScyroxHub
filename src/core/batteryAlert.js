@@ -1,6 +1,7 @@
 import { ref, watch } from "vue";
 import { device } from "./device/store.js";
 import { toast } from "./toast.js";
+import { asset } from "./utils/index.js";
 import { t } from "@/i18n/index.js";
 
 /** Seuil d'alerte en %. */
@@ -58,7 +59,7 @@ export function watchBattery() {
       toast(message, { type: "error", duration: 6000 });
       if (batteryNotify.value && document.hidden && notifySupported && Notification.permission === "granted") {
         try {
-          new Notification(t("energy.lowTitle"), { body: message, icon: "/icon-192.png", tag: "skiu-battery" });
+          new Notification(t("energy.lowTitle"), { body: message, icon: asset("/icon-192.png"), tag: "skiu-battery" });
         } catch {
           /* certains navigateurs refusent les notifications hors service worker */
         }

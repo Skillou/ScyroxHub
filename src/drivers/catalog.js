@@ -1,3 +1,5 @@
+import { asset } from "../core/utils/index.js";
+
 /**
  * Catalogue visuel des modèles : photos vue de dessus (public/devices/…),
  * coloris disponibles et position des boutons sur la photo (en %).
@@ -38,7 +40,7 @@ export const COLOR_LABELS = {
 };
 
 const colorsOf = (dir, ids, ext = "webp") =>
-  ids.map((id) => ({ id, label: COLOR_LABELS[id] ?? { fr: id, en: id }, src: `${dir}/${id}.${ext}` }));
+  ids.map((id) => ({ id, label: COLOR_LABELS[id] ?? { fr: id, en: id }, src: asset(`${dir}/${id}.${ext}`) }));
 
 // ── ATK ──────────────────────────────────────────────────────────────────────
 
@@ -99,7 +101,7 @@ const scyrox = (id, name, re, colors, firmware = null) => ({
     colors: colors.map(([code, color]) => ({
       id: color,
       label: COLOR_LABELS[color],
-      src: `/devices/scyrox/top/${code}.png`,
+      src: asset(`/devices/scyrox/top/${code}.png`),
     })),
   },
 });

@@ -1,5 +1,6 @@
 import { createCompxDriver } from "../compx/driver.js";
 import { ATK_MODELS, COLOR_LABELS } from "../catalog.js";
+import { asset } from "../../core/utils/index.js";
 
 /**
  * Souris ATK (Ghost, X1, F1, Y9…) — même protocole que Compx avec quelques
@@ -78,7 +79,7 @@ export default createCompxDriver({
           middle: { x: 49, y: 19 },
           dpi: { x: 73, y: 61 },
         },
-        colors: [{ id: "red", label: COLOR_LABELS.red, src: "/devices/atk/ghost-ultimate/red.png" }],
+        colors: [{ id: "red", label: COLOR_LABELS.red, src: asset("/devices/atk/ghost-ultimate/red.png") }],
       },
     },
     ...ATK_MODELS,
