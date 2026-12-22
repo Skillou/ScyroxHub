@@ -1,0 +1,23 @@
+# À lancer à la main : crée une issue par user story ouverte du backlog.
+name: Backlog vers issues
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: backlog-issues
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/github-issues.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

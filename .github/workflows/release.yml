@@ -1,0 +1,46 @@
+# Crée les releases GitHub manquantes à partir des tags vX.Y.Z et de CHANGELOG.md.
+# « Run workflow » permet de rattraper d'anciens tags.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Le tag correspond à package.json
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Créer les releases manquantes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="v$(node scripts/release-notes.mjs --list | tail -n 1)"
+          for version in $(node scripts/release-notes.mjs --list); do
+            tag="v$version"
+            git rev-parse -q --verify "refs/tags/$tag" > /dev/null || continue
+            gh release view "$tag" > /dev/null 2>&1 && continue
+            node scripts/release-notes.mjs "$version" > notes.md
+            is_latest=false; [ "$tag" = "$latest" ] && is_latest=true
+            gh release create "$tag" --verify-tag --title "SkiuMouse $version" --notes-file notes.md --latest="$is_latest"
+          done

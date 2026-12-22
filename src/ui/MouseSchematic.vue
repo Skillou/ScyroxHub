@@ -44,7 +44,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import MouseIllustration, { MOUSE_HOTSPOTS } from "./MouseIllustration.vue";
-import { device } from "@/core/device/store.js";
 import { finish, photo as currentPhoto } from "@/core/finish.js";
 
 const props = defineProps({
